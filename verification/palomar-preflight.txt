@@ -1,0 +1,16 @@
+PalomarSubmission revision e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+No symlinks, Git LFS pointers or prebuilt files outside the excluded .lake/.git directories
+Lean source policy {'schema_version': 1, 'module_required': True, 'maximum_lines': 10000, 'files_checked': 3008} longest 9762 ProofProject/SixNodeCompletionExceptionalTailEnergyBounds.lean
+Vendored LeanCert modules 86
+Supported Lean release v4.35.0
+Manifest 9 entries SHA256 0f8487309df8a1cd1dc4affc9f554726ef14252ce91ee9c8d382618a501b69a1
+Mathlib project-toolchain check [{'revision': '56a005855ea17e0b0958f73ec801ae140b0a1679', 'toolchain': 'leanprover/lean4:v4.35.0'}]
+Pinned Mathlib checkout 56a005855ea17e0b0958f73ec801ae140b0a1679
+Actual Lean --deps-json module headers passed 3008
+No dependency shadows Challenge in any of the 9 pinned dependency trees
+No dependency shadows Solution in any of the 9 pinned dependency trees
+Challenge Challenge.lean Solution Solution.lean imports ('Mathlib',) bytes 22508 lines 464 SHA256 73192efd0f13852a6f5c1d106fd717f035ad7a243f6451285cff6ff06c78ca39
+Metadata 446a37a5476398c467bbe354c3dd85641863df235b4eff31b0da4d1e56845103 source-based author-verified
+Repository license LICENSE Apache-2.0 bytes 11560 SHA256 3ddf9be5c28fe27dad143a5dc76eea25222ad1dd68934a047064e56ed2fa40c5
+Full licence text matches Apache's Apache-2.0 text after whitespace normalization
+Local source and metadata preflight passed.

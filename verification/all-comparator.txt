@@ -1,0 +1,11 @@
+$ lake comparator --config comparisons/all.json --challenge-from-export .lake/comparator-tmp/AllChallenge.checked.export --solution-from-export .lake/comparator-tmp/AllSolution.checked.export
+
+Compared declarations: 458
+Permitted axioms: propext, Classical.choice, Quot.sound
+
+AllChallenge.checked.export  463839316 bytes  SHA-256 2b39779f588fc8027afc64e0fc17e22e35ab5d8e067f7659c4e8fa0ab3877f91
+AllSolution.checked.export  2389645484 bytes  SHA-256 c6480e95e2bd8ad8907505b32bdf3adc6c5528f5d0341c563126366c232b7b06
+
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

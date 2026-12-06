@@ -1,0 +1,48 @@
+CPython 3.12.14 - SymPy 1.14.0 - mpmath 1.3.0
+Windows (AMD64) - Bash 5.3.9(1)-release
+$ bash computer-assisted-proof/verify.sh
+
+[coupling] coupling coefficients, derivatives and signs
+PASS: interval checks for the coupling coefficients
+The coupling enclosures from (S.3.9), (S.3.10), and (S.3.10a) overlap.
+coupling order: target rows (h_-,h_+), source columns (h_-,h_+)
+coupling sign pattern: [-,+; +,-]
+
+[scalar] Hopf eigenvector at restart length four
+PASS: Hopf eigenvector in scalar coordinates with a-component one
+|kappa| > 2^6 and 3.72 < omega < 3.724
+max |A|,|A_a| < 2^10; max |V|,|V_a| < 2^17
+max entry |D| < 2^4, induced row-sum |W| < 2^3, max |qvec| < 2^2
+|det(theta I_2-DW)| >= omega^2 > 1
+Euclidean norm of the normalised Hopf eigenvector < 2^29 < 2^25000
+
+[aggregate] bounds for the eight-dimensional counterexample
+PASS: exact finite inputs for the explicit s=4 counterexample
+transverse Hopf crossing and positive lower bounds for the weights
+all 16 lift matrix entries and inverse bound on the full parameter rectangle
+inverse bounds for the phase systems and derivative bounds in weight coordinates
+bounds for the reduced vector field, the remainder and the two contractions
+selected amplitude exponent = 500000000
+selected shadowing index exponent = 1200000000
+
+[all_s] identities for larger restart lengths and checks at rational inputs
+PASS: symbolic identities and rational examples for higher restart lengths
+- polynomial identity for the rescaled distant roots
+- determinant identity for the critical Jacobian
+- characteristic polynomial reduction on rational examples
+- similarity of the reduced Jacobian and the certificate matrix
+- three-phase return differential
+- Chebyshev Newton-sum degree bound for d=1,...,8
+- exponent inequalities for the s=4 counterexample
+
+[mixed] quartic crossing for Hermitian GMRES and MINRES on an indefinite spectrum
+13.56999 < a < 13.57000
+3.85446 < q < 3.85448
+-13.81 < tau < -13.80
+-27.62 < discriminant < -27.60
+0.00107 < c_minus < 0.00108
+-1.24 < c_plus < -1.23
+-5 < Hopf derivative along branch < -3
+Verified a unique transverse crossing in the contraction box and both phase signs.
+
+PASS: all five verification stages passed

@@ -1,0 +1,13 @@
+$ lake comparator --config comparisons/krylov.json --challenge-from-export .lake/comparator-tmp/Krylov.Statements.checked.export --solution-from-export .lake/comparator-tmp/Krylov.Results.checked.export
+
+Compared declarations: 93
+Permitted axioms: propext, Classical.choice, Quot.sound
+
+Krylov.Statements.checked.export  512350176 bytes  SHA-256 1ca3a380ef16a371733238c7a57dd430c3f822e03ae47173081953c6ade061e9
+Krylov.Results.checked.export  2513127656 bytes  SHA-256 5dd2f0db15529180a6bb03bcd845c3ec4bb014046e430bba4fdab30a36be1ce1
+
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

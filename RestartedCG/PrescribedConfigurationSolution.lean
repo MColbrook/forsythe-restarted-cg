@@ -1,0 +1,78 @@
+module
+
+public import RestartedCG.PrescribedCanonicalRealFloquet
+public import RestartedCG.PrescribedCanonicalRealFloquetWitnessUnique
+public import RestartedCG.PrescribedCanonicalFloquetForRealOrbit
+public import RestartedCG.PrescribedCanonicalPeriodicOrbitShadow
+public import RestartedCG.PrescribedCanonicalShadowInWeightChart
+public import RestartedCG.CertifiedCanonicalRestartFourConfigurationFromOrbits
+public import RestartedCG.QuarticExampleExactWeightedExpansion
+public import RestartedCG.QuarticExampleExactWeightTimeDerivative
+public import RestartedCG.QuarticExampleWeightedCentersAnalytic
+public import RestartedCG.QuarticExampleActualWeightedHopfNorm
+public import RestartedCG.PrescribedActualFourierInverse
+public import RestartedCG.PrescribedAngularOrbit
+public import RestartedCG.PrescribedPhysicalCoordinateTransfer
+public import RestartedCG.PrescribedAnalyticCenterJacobian
+public import RestartedCG.PrescribedHopfNewtonForField
+public import RestartedCG.PrescribedGlobalWeightedEquilibrium
+
+@[expose] public section
+
+
+namespace ForsythePrescribed
+
+open ProofProject
+
+theorem prescribedCanonicalRealFloquet : ForsytheCG.PrescribedCanonicalRealFloquet :=
+  ForsytheCG.prescribedCanonicalRealFloquet
+
+theorem prescribedCanonicalRealFloquetWitnessUnique : ForsytheCG.PrescribedCanonicalRealFloquetWitnessUnique :=
+  ForsytheCG.prescribedCanonicalRealFloquetWitnessUnique
+
+theorem prescribedCanonicalFloquetForRealOrbit : ForsytheCG.PrescribedCanonicalFloquetForRealOrbit :=
+  ForsytheCG.prescribedCanonicalFloquetForRealOrbit
+
+theorem prescribedCanonicalPeriodicOrbitShadow : ForsytheCG.PrescribedCanonicalPeriodicOrbitShadow :=
+  ForsytheCG.prescribedCanonicalPeriodicOrbitShadow
+
+theorem prescribedCanonicalShadowInWeightChart : ForsytheCG.PrescribedCanonicalShadowInWeightChart :=
+  ForsytheCG.prescribedCanonicalShadowInWeightChart
+
+theorem certifiedCanonicalRestartFourConfigurationFromOrbits : ForsytheCG.CertifiedCanonicalRestartFourConfigurationFromOrbits :=
+  ForsytheCG.certifiedCanonicalRestartFourConfigurationFromOrbits
+
+theorem prescribedExactWeightedExpansion : ForsytheCG.PrescribedExactWeightedExpansion :=
+  ForsytheCG.prescribedExactWeightedExpansion
+
+theorem prescribedExactWeightTimeDerivative : ForsytheCG.PrescribedExactWeightTimeDerivative :=
+  ForsytheCG.prescribedExactWeightTimeDerivative
+
+theorem prescribedWeightedCentersAnalytic : ∀ (hb : RestartFourCriticalAlphaBounds) {d : RestartFourAlgebraicData},
+      d = restartFourBranchSelectedData hb → IsRestartFourAlgebraicHopfCertificate d →
+      AnalyticOnNhd ℝ (ForsytheCG.prescribedScaledNormalCenter d) restartFourQInterval ∧
+      AnalyticOnNhd ℝ (ForsytheCG.prescribedWeightedCenter d) restartFourQInterval :=
+  @ForsytheCG.prescribedWeightedCentersAnalytic
+
+theorem prescribedActualWeightedHopfNorm : ForsytheCG.PrescribedActualWeightedHopfNorm :=
+  ForsytheCG.prescribedActualWeightedHopfNorm
+
+theorem prescribedActualFourierInverse : ForsytheCG.PrescribedActualFourierInverse :=
+  ForsytheCG.prescribedActualFourierInverse
+
+theorem prescribedAngularOrbit : ForsytheCG.PrescribedAngularOrbit :=
+  ForsytheCG.prescribedAngularOrbit
+
+theorem prescribedPhysicalCoordinateTransfer : ForsytheCG.PrescribedPhysicalCoordinateTransfer :=
+  ForsytheCG.prescribedPhysicalCoordinateTransfer
+
+theorem prescribedAnalyticCenterJacobian : ForsytheCG.PrescribedAnalyticCenterJacobian :=
+  ForsytheCG.prescribedAnalyticCenterJacobian
+
+theorem prescribedHopfNewtonForField : ForsytheCG.PrescribedHopfNewtonForField :=
+  ForsytheCG.prescribedHopfNewtonForField
+
+theorem prescribedGlobalWeightedEquilibrium : ForsytheCG.PrescribedGlobalWeightedEquilibrium :=
+  ForsytheCG.prescribedGlobalWeightedEquilibrium
+
+end ForsythePrescribed

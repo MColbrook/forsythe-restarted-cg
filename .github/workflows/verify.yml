@@ -1,0 +1,54 @@
+name: Verify Lean proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner label for the full Lean and Comparator replay
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  statements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 scripts/check-registry-statements.py
+
+  verify:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 350
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - name: Add pinned Lean tools to PATH
+        run: echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
+      - name: Check Comparator sandbox
+        run: bwrap --unshare-user --ro-bind / / /bin/true
+      - name: Compare registry statements
+        run: |
+          lake build +Challenge +Solution +AllChallenge +AllSolution +Krylov.Statements +Krylov.Results
+          lake comparator
+          python3 scripts/print-axioms.py
+      - name: Compare full collection of declarations
+        run: |
+          lake comparator --config=comparisons/all.json
+          python3 scripts/print-axioms.py comparisons/all.json
+      - name: Compare the Krylov and dynamical results
+        run: |
+          lake comparator --config=comparisons/krylov.json
+          python3 scripts/print-axioms.py comparisons/krylov.json

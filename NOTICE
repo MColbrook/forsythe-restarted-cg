@@ -1,0 +1,17 @@
+Restarted Krylov Methods and Discrete Dynamics in Lean: A Complete Resolution of Forsythe’s Conjecture
+Matthew J. Colbrook, George Stepaniants, and Alex Townsend
+
+The proofs in ProofProject/ use the authors' Forsythe formalization
+at commit 8d1b0c0545a77b40245e84705aa7d273e6c81e62, including the
+positive definite CG classification and the quartic Hopf certificate.
+
+https://github.com/sgstepaniants/Forsythe/tree/8d1b0c0545a77b40245e84705aa7d273e6c81e62/lean-proof
+
+LeanCert/ contains modules from LeanCert, distributed under Apache-2.0,
+at commit d3e7f686eb6bfdcbb987eeb931c0bab953e8f43e. The modules have
+been adapted to the Lean 4.35 module system. Their copyright notices
+appear in the individual files.
+
+https://github.com/alerad/leancert/tree/d3e7f686eb6bfdcbb987eeb931c0bab953e8f43e
+
+This package retains the Apache License, Version 2.0. See LICENSE.

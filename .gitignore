@@ -1,0 +1,11 @@
+/.lake/
+/.venv/
+/supplement/.build/
+__pycache__/
+*.olean
+*.olean.private
+*.olean.server
+*.ilean
+*.trace
+*.export
+*.log

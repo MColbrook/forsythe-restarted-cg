@@ -1,0 +1,15 @@
+Independent kernel replay of the registry Solution export
+PalomarSubmission policy revision e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+Checker release v4.37.0-rc2 (linux x86_64)
+Release archive SHA-256 21f6c1950765a2fcfd34d9925904fe0032f85ca0601df147037b38b3fe0a1ce6
+Solution export SHA-256 2c3578e587aa0e19666cd9cf326cb53399216737129b6197a3c7f1841d8446b3
+Solution export size 2447444817 bytes
+
+con-ron SHA-256 ef7244959fe53aa85dfab5ce08ae0d53c3830f24258871620c8c10957287d5de
+$ timeout 3600 ./con-ron --jobs=2 --verified Solution.checked.export
+
+Standard output
+con-ron: accepted 100771 declarations (--verified)
+
+Elapsed 233.93 seconds. Maximum resident memory 4428432 KiB. Exit code 0.
+Palomar outcome parser: accepted (complete)

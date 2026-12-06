@@ -1,0 +1,13 @@
+$ lake comparator --config comparator.json --challenge-from-export .lake/comparator-tmp/Challenge.checked.export --solution-from-export .lake/comparator-tmp/Solution.checked.export
+
+Compared declarations: 8
+Permitted axioms: propext, Classical.choice, Quot.sound
+
+Challenge.checked.export  343357351 bytes  SHA-256 57dd0672e5989172a0210ddfe0c5edfc421770340d71860f2d1d1e8b28aa5b21
+Solution.checked.export  2447444817 bytes  SHA-256 2c3578e587aa0e19666cd9cf326cb53399216737129b6197a3c7f1841d8446b3
+
+Running nanoda kernel on solution
+nanoda kernel accepts the solution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!

@@ -1,0 +1,9 @@
+'ForsythePalomar.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.restartFourAndChebyshevLifts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.restartedCGClassification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.leastDimensionClassification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.prescribedPhaseShadowing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.nonconstantObservableInterval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.normalResidualPhases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ForsythePalomar.coreWeightIntervals' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked axiom dependencies for 8 declarations.

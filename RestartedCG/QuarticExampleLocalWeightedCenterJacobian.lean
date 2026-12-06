@@ -1,0 +1,14 @@
+module
+
+public import RestartedCG.QuarticExampleLocalWeightedCenterJacobianFromChart
+public import RestartedCG.QuarticExampleActualChartAtZero
+
+@[expose] public section
+
+
+namespace ForsytheCG
+
+theorem prescribedLocalWeightedCenterJacobian : PrescribedLocalWeightedCenterJacobian :=
+  prescribedLocalWeightedCenterJacobianFromChart prescribedActualChartAtZero
+
+end ForsytheCG

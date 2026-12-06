@@ -1,0 +1,513 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsfonts,amssymb,mathtools,mathrsfs}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{booktabs,array,longtable}
+\usepackage{graphicx,float,placeins}
+\usepackage[hmargin=0.98in,vmargin=1in]{geometry}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{}
+\usepackage{hyperref}
+
+\allowdisplaybreaks[3] \setlength{\emergencystretch}{3em} \raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\renewcommand*{\theHsection}{supplement.\arabic{section}}
+\renewcommand*{\theHsubsection}{\theHsection.\arabic{subsection}}
+\renewcommand*{\theHsubsubsection}{\theHsubsection.\arabic{subsubsection}}
+\providecommand*{\theHtheorem}{}
+\renewcommand*{\theHtheorem}{\theHsection.\arabic{theorem}}
+
+\newcommand{\CompanionTitle}{A Complete Resolution of Forsythe's Conjecture: Consequences for Restarted Krylov Methods and Discrete Dynamics}
+\newcommand{\TheTitle}{Quantitative Supplement to\\\CompanionTitle}
+\newcommand{\ThePDFTitle}{Quantitative Supplement to \CompanionTitle}
+\newcommand{\TheAuthors}{Matthew J. Colbrook, George Stepaniants, and Alex Townsend}
+\newcommand{\FirstPageTitle}{%
+  \parbox{\linewidth}{%
+    \centering\Large\bfseries
+    \setlength{\baselineskip}{18pt}%
+    \TheTitle\par}}
+
+\title[Forsythe's Conjecture: Quantitative Supplement]{\FirstPageTitle}
+
+\author[M. J. Colbrook]{Matthew J. Colbrook} \address{Department of Applied Mathematics and Theoretical Physics\\ University of Cambridge\\Cambridge CB3 0WA, United Kingdom} \email{m.colbrook@damtp.cam.ac.uk} \author[G. Stepaniants]{George Stepaniants} \address{Department of Computing and Mathematical Sciences\\ California Institute of Technology\\Pasadena, California 91125, USA} \email{gstepan@caltech.edu} \author[A. Townsend]{Alex Townsend} \address{Department of Mathematics\\Cornell University\\ Ithaca, New York 14853, USA} \email{townsend@cornell.edu}
+
+\date{\today}
+
+\keywords{conjugate gradient method, restarted Krylov method, Forsythe conjecture, orthogonal polynomials, computer-assisted proof} \subjclass[2020]{Primary 65F10; Secondary 42C05, 37M20}
+
+\hypersetup{hidelinks,pdftitle={\ThePDFTitle},pdfauthor={\TheAuthors}} \pdfstringdefDisableCommands{\def\unskip{}}
+
+
+\begin{document}
+
+\begin{abstract}
+We specify a positive definite diagonal matrix of order eight and an initial residual for which the conjugate gradient method with restart length four never terminates in exact arithmetic and the even normalised residuals do not converge. Sturm counts isolate the spectral nodes. Rational interval bounds locate a Hopf bifurcation, and two contractions determine a periodic solution of prescribed amplitude and an exact orbit of the rescaled two-restart map that shadows it at times $\sum_{k=N}^{n-1}1/k$. At each of the six nodes supporting the limiting two-cycles, the even spectral weights have a nondegenerate closed interval of subsequential limits. For a rotation of the circle, we give an example in which second-order local errors accumulate and the phase error has every angle as a subsequential limit. For GMRES with restart length $s$ on a real diagonal matrix with $s+1$ distinct nonzero eigenvalues, we determine the even and odd limiting residual directions for the weights $|r_{k,i}|^\alpha$, $\alpha\ge0$, when all initial components are nonzero. For $\alpha>0$, the ratio of successive Euclidean residual norms can tend to zero.
+\vspace{-5mm}
+\end{abstract}
+
+\maketitle
+
+\setcounter{tocdepth}{1} \hypersetup{bookmarksdepth=2}
+\makeatletter
+\newcount\SupplementContentsCounter
+\begingroup
+  \let\Hy@linkcounter\SupplementContentsCounter
+  \hypersetup{next-anchor=supplement.contents}
+  \tableofcontents
+\endgroup
+\makeatother
+
+\section{The eight-dimensional example}\label{sec:supp-example}
+\hypertarget{quantitative-counterexample}{}
+
+The companion paper proves that four is the first restart length for which the even normalised residuals can fail to converge. We specify the matrix and the initial residual for one such example. The restart index counts completed blocks of four CG steps.
+Section~\ref{sec:phase-drift} gives an example of phase drift for a rotation. Section~\ref{sec:gmres-weights} determines the limiting directions and the rate of residual decay for GMRES with residual-dependent weights.
+
+\begin{proposition}[Counterexample at restart length four]\label{prop:restart-length-four}
+There is an eight-dimensional symmetric positive definite (SPD) system for which restarted CG with $s=4$ runs indefinitely and the even normalised residuals do not converge. Isolating intervals for the roots and the unique fixed points of two contractions determine the matrix and initial residual. The dyadic constants used in the contractions are \begin{equation*} \varepsilon_0=2^{-500000000},\qquad M=2^{600000000},\qquad N=M^2=2^{1200000000}. \tag{S.1.1}\label{eq:S.1.1} \end{equation*}
+\end{proposition}
+
+
+\paragraph{Construction.}
+A restart acts on the spectral weights by a map \(T_4\).
+We construct a one-parameter family of two-cycles of spectral weights supported on six \emph{core nodes}. Both phases are fixed points of \(T_4^2\). At two additional nodes, called \emph{external nodes}, the weight multiplier over two restarts is one on this family.
+In Section~\ref{sec:hopf-point} a rescaling near this family
+gives a vector field for which a conjugate pair of eigenvalues of the linearisation at equilibrium crosses the imaginary axis transversely.
+Sections~\ref{sec:weight-coordinates}
+and~\ref{sec:hopf-weight-coordinates} identify this
+field in weight coordinates and bound the remainder in the expansion of \(T_4^2\).
+The amplitude \(\varepsilon_0\) fixes a periodic solution of the field
+in Section~\ref{sec:periodic-orbit}. In Section~\ref{sec:exact-orbit} we construct
+an orbit of \(T_4^2\), starting at scale \(1/N\), that approaches the
+periodic solution in rescaled coordinates. Section~\ref{sec:accumulation} shows that, along the even restarts, the set of subsequential limits of each of the six core weights is a nondegenerate interval.
+Section~\ref{sec:reconstruction} recovers the diagonal matrix
+and initial residual from this orbit. Section~\ref{supp:verification} identifies the corresponding entries in the certificate ledger.
+
+\subsection{Finite-dimensional norms}
+
+We use the $\ell^\infty$ norm for finite coefficient and state vectors, with subscript $2$ for the Euclidean norm. For matrices we use the induced row-sum norm $\|M\|_\infty$ and the entrywise maximum $|M|_{\max}=\max_{ij}|M_{ij}|$. Multilinear maps carry the operator norm induced by these vector norms, and on a finite product we take the maximum of the norms of its components. For a map on a box $\mathcal B$, \begin{equation*} \|F\|_{C^k(\mathcal B)} =\max_{0\le|\gamma|\le k} \sup_{z\in\mathcal B}\|\partial^\gamma F(z)\|. \end{equation*} Absolute-value bars on a finite state vector denote its $\ell^\infty$ norm. At fixed $q$, the bounds in \eqref{eq:S.4.6} specify a product of intervals in these coordinates.
+
+\section{The spectral map for restarted CG}\label{sec:spectral-map}
+
+To prove Proposition~\ref{prop:restart-length-four}, we work with the squared components of the normalised residual in an eigenbasis. If one of these squared components fails to converge along the even restarts, the even normalised residuals also fail to converge.
+
+Let $A\in\mathbb R^{n\times n}$ be symmetric positive definite, let $r_k=b-Ax_k$, and fix a restart length $s$. At the next restart point, $x_{k+1}$ is the unique vector in $x_k+\mathcal K_s(A,r_k)$ such that
+$$ x_*-x_{k+1}\perp_A\mathcal K_s(A,r_k), \qquad x_*=A^{-1}b, $$
+where $\mathcal K_s(A,r)=\operatorname{span}\{r,Ar,\ldots,A^{s-1}r\}$. Equivalently, it minimises the $A$-norm of the error over that affine Krylov space. For $r_k\ne0$, the unit residual is $y_k=r_k/\|r_k\|_2$. The grade of $r_k$ is the number of distinct eigenvalues on whose eigenspaces it has a nonzero projection.
+
+Let $0<\lambda_1<\cdots<\lambda_m$, let $A=\operatorname{diag}(\lambda_1,\ldots,\lambda_m)$, and let a normalised residual have coordinates
+\begin{equation*} y=\sum_i\eta_i\mathbf e_i,\qquad w_i=\eta_i^2,\qquad \sum_iw_i=1. \end{equation*} Here $\mathbf e_i$ are the standard coordinate vectors.
+
+After four CG steps the residual is
+\begin{equation*} r^+=p_w(A)r,\qquad p_w(t)=1+\sum_{\ell=1}^4c_\ell t^\ell, \end{equation*}
+where the Galerkin conditions are
+\begin{equation*} \sum_iw_i p_w(\lambda_i)\lambda_i^j=0, \qquad 0\le j\le3. \tag{S.2.3}\label{eq:S.2.3} \end{equation*}
+The coefficient matrix in \eqref{eq:S.2.3}, after shifting the column index, is the Gram matrix of $1,t,t^2,t^3$ for the positive measure $\sum_iw_i\lambda_i\delta_{\lambda_i}$. It is positive definite whenever at least four distinct nodes have positive weight. Hence $p_w$ is unique. If the resulting residual is nonzero, then after normalisation the spectral weights satisfy
+\begin{equation*} (T_4w)_i= \frac{w_i p_w(\lambda_i)^2} {\sum_jw_jp_w(\lambda_j)^2}. \tag{S.2.4}\label{eq:S.2.4} \end{equation*}
+
+We construct the nodes in a centred variable and translate them by five in the SPD system. If $R$ is the monic orthogonal polynomial in the centred variable, the residual polynomial after translation is $t\mapsto R(t-5)/R(-5)$. Its normalising factor cancels from \eqref{eq:S.2.4}.
+
+From Section~\ref{sec:hopf-point} onward, order the coordinates with the six nodes of the two-cycle first and the two additional nodes last. This permutation preserves the weight map \eqref{eq:S.2.4} and the grade.
+
+If every $w_i>0$ and every $p_w(\lambda_i)\ne0$, the next residual still has positive weight at all $m$ nodes. For $m=8>4$, its grade is eight, so a restart with $s=4$ cannot terminate. It suffices to find an orbit of $T_4$ with all weights positive and with nonconvergent even iterates.
+
+\section{The certified Hopf point at restart length four}\label{sec:hopf-point}
+
+We construct a family of two-cycles supported on six core nodes. Two additional nodes, denoted by $h_-$ and $h_+$, have zero weight on the family. At either of these external nodes the weight multiplier over two restarts equals one. The spectral nodes depend on the parameter $q$. We first identify the two-cycle and differentiate the return map with respect to the masses at the external nodes. These derivatives determine the rescaled vector field.
+
+\subsection{Spectral nodes and the core two-cycle}
+
+All terminating decimals in this section denote exact rational numbers. Define
+\begin{equation*} \begin{aligned} P(t)&=\prod_{r\in R_P}(t-r),\\ R_P&=\{-3.812196375334383,\,-0.3408184613601878,\\ &\hspace{2.5em}1.5054785540322202,\,2.190808973956946\},\\ Q_q(t)&=(t-q)\prod_{r\in R_Q}(t-r),\\ R_Q&=\{-2.3304189906225,\,0.6733921795528344,\\ &\hspace{2.5em}4.323444838404325\},\\ C&=0.31355365301369736, \end{aligned} \tag{S.3.1}\label{eq:S.3.1} \end{equation*}
+and
+\begin{equation*} \mathfrak f_-(t,q)=P(t)Q_q(t)-C,\qquad \mathfrak f_+(t,q)=P(t)Q_q(t)+C. \end{equation*}
+
+The Hopf parameter will lie in the interval
+\begin{equation*} Q_H=[-1.851888497035,-1.851888497033]. \tag{S.3.3}\label{eq:S.3.3} \end{equation*}
+
+The interval computations in Lemma~\ref{lem:hopf-point} give the following rational isolating intervals, uniform for $q\in[-1.858,-1.851]\supset Q_H$. \begin{equation*} \begin{array}{ccl|ccl} &\mathfrak f_-&\text{role}&&\mathfrak f_+&\text{role}\\ \hline 1&[-3.812224,-3.812222]&\xi_1&1&[-3.812171,-3.812168]&--\\ 2&[-2.329779,-2.329767]&\xi_2&2&[-2.331069,-2.331056]&h_-\\ 3&[-1.859053,-1.852044]&\eta_-&3&[-1.856952,-1.849955]&--\\ 4&[-0.339465,-0.339456]&\xi_3&4&[-0.342178,-0.342169]&--\\ 5&[0.671419,0.671428]&\xi_4&5&[0.675358,0.675367]&--\\ 6&[1.507016,1.507022]&\eta_+&6&[1.503932,1.503938]&--\\ 7&[2.190298,2.190302]&\xi_5&7&[2.191315,2.191319]&h_+\\ 8&[4.323453,4.323455]&\xi_6&8&[4.323434,4.323437]&-- \end{array} \tag{S.3.3a}\label{eq:S.3.3a} \end{equation*} Sturm counts give one root in each isolating interval. For each $q$, the corresponding polynomial has opposite signs at the two endpoints of each interval, and its derivative at the enclosed root is bounded away from zero. Thus the roots remain simple and in the indicated order throughout the parameter interval. The six core intervals have pairwise separation greater than one. Among the eight selected intervals for core and external nodes the minimum separation exceeds $2^{-11}$. These assertions are certified by the programs described in Section~\ref{supp:verification}. Let $\eta_-,\eta_+$ be the third and sixth ordered roots of $\mathfrak f_-$, and define
+\begin{equation*} H(t)=(t-\eta_-)(t-\eta_+),\qquad \Delta(t)=\mathfrak f_-(t,q)/H(t), \tag{S.3.4}\label{eq:S.3.4} \end{equation*}
+and denote the six roots of $\Delta$ by $\xi_1<\cdots<\xi_6$. Every factor in $|\Delta'(\xi_i)|=\prod_{j\ne i}|\xi_i-\xi_j|$ exceeds one. When $q$ is fixed, let $Q=Q_q$. Let $h_-,h_+$ be the second and seventh ordered roots of $\mathfrak f_+$. The two phases of the fixed-point family have weights
+\begin{equation*} w_i^P(a)=\frac{( \xi_i-a)Q_q(\xi_i)}{\Delta'(\xi_i)}, \qquad w_i^Q(a)=\frac{( \xi_i-a)P(\xi_i)}{\Delta'(\xi_i)}. \tag{S.3.5}\label{eq:S.3.5} \end{equation*}
+
+The degree-five Lagrange identity $$ \sum_{\Delta(\xi)=0}\frac{R(\xi)}{\Delta'(\xi)}=[t^5]R(t), \qquad \deg R\le5, $$ shows that both vectors sum to one. It also gives, for $0\le j\le3$, $$ \sum_i w_i^P(a)P(\xi_i)\xi_i^j=0, \qquad \sum_i w_i^Q(a)Q_q(\xi_i)\xi_i^j=0. $$ The same identity with $(t-a)P(t)$ and $(t-a)Q_q(t)$ shows that the squared norms of the monic quartics at the two phases are both $C$. At each core node $P(\xi_i)Q_q(\xi_i)=C$, and therefore $$ T_4w^P(a)=w^Q(a),\qquad T_4w^Q(a)=w^P(a). $$ Thus \eqref{eq:S.3.5} gives a two-cycle of probability measures wherever the displayed weights are positive, as they are on the branch certified below. At the external nodes $P(h_\pm)Q_q(h_\pm)=-C$, so the weight multiplier over two restarts is one at each node.
+
+\subsection{Derivatives with respect to the external masses}
+
+For the coefficient calculations below, \(g,h\) range over the external nodes in the order \((h_-,h_+)\). A single subscript \(+\) or \(-\) on a coefficient refers to the corresponding node. The three components of \(B=(B_C,B_0,B_1)\) represent an increment \(\delta C=B_C\) and an affine polynomial \(\delta H(t)=B_0+B_1t\). For an external node $g$, define
+\begin{equation*} A_g(a,q)=\frac{4P(g)}{g-a} \left\{\frac{P(g)}{P(a)}-\frac{Q_q(g)}{Q_q(a)}\right\}, \qquad \ell_g(a,q)=-\frac{2}{C} \frac{\Delta(g)-\Delta(a)}{g-a}. \tag{S.3.6}\label{eq:S.3.6} \end{equation*}
+
+The vectors $V_g(a,q)\in\mathbb R^3$ are obtained by differentiating with respect to the weight at an external node $g$. For $R=P,Q_q$, let $A_R$ and $B_R$ be the quotient and remainder in $\Delta=A_RR+B_R$. Set
+\begin{equation*} \beta_R=\frac{B_R(a)}{R(a)},\qquad U_R(t)=\frac{\beta_RR(t)-B_R(t)}{C(t-a)}, \tag{S.3.7}\label{eq:S.3.7} \end{equation*}
+and define the kernel
+\begin{equation*} K_R(t,g)=\frac{R(t)U_R(g)-U_R(t)R(g)}{t-g}, \tag{S.3.8}\label{eq:S.3.8} \end{equation*}
+where $K_R(g,g)=R'(g)U_R(g)-U_R'(g)R(g)$. Substitution of $\Delta=A_RR+B_R$ in \eqref{eq:S.3.7} and Lagrange interpolation as above give the reproducing property on $\mathcal P_3$ for each phase measure in \eqref{eq:S.3.5}.
+
+The polynomial division used below is exact. Indeed, if $x$ is a root of $\Delta$, substitution of \eqref{eq:S.3.7}--\eqref{eq:S.3.8}, using $P(x)Q_q(x)=C$, gives \begin{equation*} \begin{aligned} P(x)K_{Q_q}(x,g)-Q_q(x)K_P(x,g) ={}&P(g)-Q_q(g)\\ &-\frac{\Delta(a)}{(g-a)(x-a)} \left\{\frac{P(g)}{P(a)}-\frac{Q_q(g)}{Q_q(a)}\right\}. \end{aligned} \tag{S.3.8a}\label{eq:S.3.8a} \end{equation*} All denominators are nonzero on the certified parameter box. Insert mass $\epsilon$ at $g$, rescale the original core masses by $1-\epsilon$, and apply two restarts. Restrict the resulting measure to the core and renormalise. At $\epsilon=0$ the derivatives of the two monic phase polynomials for this normalised core measure are $$ p_g=-4P(g)K_P(\,\cdot\,,g),\qquad q_g=4P(g)K_{Q_q}(\,\cdot\,,g). $$ For the full spectral measure, the monic polynomials at the two restarts have first variations $p=-P(g)K_P(\cdot,g)$ and $q_1=3P(g)K_{Q_q}(\cdot,g)$. The first variation of each core weight, divided by its original value, is $2(p/P+q_1/Q_q)$ up to an additive constant independent of the node. Testing the differentiated orthogonality equations on the core against polynomials in $\mathcal P_3$ gives the displayed formulas.
+
+Define $(V_g)_C=4(P(g)^2+C)$ and $$ \mathcal N_g(t)=p_g(t)Q_q(t)+P(t)q_g(t)-(V_g)_C -A_g\frac{\Delta(t)-\Delta(a)}{t-a}. $$ Since $P(g)Q_q(g)=-C$, equation \eqref{eq:S.3.8a} gives $\mathcal N_g(x)=0$ at each of the six distinct roots of $\Delta$. Moreover, $\deg\mathcal N_g\le7$. Hence there is a unique affine polynomial $(V_g)^H$ such that \begin{equation*} \boxed{\quad p_gQ_q+Pq_g-(V_g)_C -A_g\frac{\Delta(t)-\Delta(a)}{t-a} =\Delta(t)(V_g)^H(t).\quad} \tag{S.3.9}\label{eq:S.3.9} \end{equation*} The two coefficients of this quotient give the remaining components of $V_g$.
+
+For the core measure after two restarts, denote the two successive monic quartics by $A,A_+$, their monic affine factors by $S=t-a$ and $S_+=t-a^+$, and the squared polynomial norm at the next phase by $C_+$. The quotient in the phase identity has the form $SH+U$ with $U$ scalar. Differentiating $$ SAA_+=\Delta(SH+U)+C_+S_+ $$ in the direction obtained by inserting an external mass gives $$ S\{p_gQ_q+Pq_g-(V_g)_C-\Delta(V_g)^H\} =\Delta\,\delta U-C(\delta a^+-\delta a). $$ Substituting \eqref{eq:S.3.9} and comparing the coefficient of $\Delta$ and the constant remainder gives \begin{equation*} \delta U=A_g,\qquad \delta a^+-\delta a=\frac{A_g\Delta(a)}C. \tag{S.3.9a}\label{eq:S.3.9a} \end{equation*} Here $\delta a^+-\delta a$ is the first variation of the difference between the roots of $S_+$ and $S$. Under the scaling in Section~\ref{sec:weight-coordinates}, the first variation with respect to \(E_g\) contributes at weighted degree two. Finally,
+\begin{equation*} d_g(q)[\delta C,\delta H] =-\frac{2}{C}\{\Delta(g)\delta H(g)+2\delta C\}. \tag{S.3.10}\label{eq:S.3.10} \end{equation*}
+For $h,g\in\{h_-,h_+\}$, define the coupling matrix $\mathsf T=(\mathsf T_{hg})_{h,g}$ by $\mathsf T_{hg}=d_h[V_g]$. Substitution of \eqref{eq:S.3.9} gives the formula
+\begin{equation*} \boxed{\quad \mathsf T_{hg}=-\frac{2}{C}\left\{p_g(h)Q_q(h)+P(h)q_g(h)+(V_g)_C-A_g\frac{\Delta(h)-\Delta(a)}{h-a}\right\}.\quad} \tag{S.3.10a}\label{eq:S.3.10a} \end{equation*}
+The term $-(V_g)_C$ from \eqref{eq:S.3.9} combines with $2(V_g)_C$ from \eqref{eq:S.3.10}, leaving the single term $(V_g)_C$ in \eqref{eq:S.3.10a}. The coefficients are rational functions of the isolated roots, and the certificate bounds each denominator away from zero. Thus $\mathsf T_{hg}$ gives the contribution from a mass at $g$ to the rate at $h$.
+
+\subsection{The rescaled field and its Hopf crossing}
+
+In scalar coordinates the rescaled state is \(z=(a,u,B,e)\). Here \(a\) is the parameter along the two-cycle family, \(u\) and \(B\) describe the rescaled perturbations of the six core weights transverse to the one-parameter family, and \(e=(e_-,e_+)\) gives the rescaled external masses. Sections~\ref{sec:weight-coordinates} and~\ref{sec:hopf-weight-coordinates} derive the following vector field from the exact two-restart map.
+\begin{equation*} \begin{aligned} \dot a&=\kappa(a)u,\qquad \kappa(a)=2\Delta(a)/C,\\ \dot u&=u+\beta(a,q)u^2+\sum_{g=h_-,h_+}A_g(a,q)e_g,\\ \dot B&=B+\mathbf q(a,q)u^2+\sum_gV_g(a,q)e_g,\\ \dot e_g&=e_g\{2+\ell_g(a,q)u+d_g(q)[B]\}. \end{aligned} \tag{S.3.12}\label{eq:S.3.12} \end{equation*}
+Denote the right-hand side of \eqref{eq:S.3.12} by $G_q(z)$. An equilibrium with $u=0$ and positive external masses $c=(c_-,c_+)^T$ has the form
+\begin{equation*} z_*(q)= \left(\alpha(q),0,-\sum_gc_g(q)V_g(\alpha(q),q), c_-(q),c_+(q)\right). \tag{S.3.13}\label{eq:S.3.13} \end{equation*}
+
+In \eqref{eq:S.3.13} the functions \(a=\alpha(q)\) and \(c=c(q)\) must satisfy
+\[
+ A_-c_-+A_+c_+=0,\qquad \mathsf T c=2\mathbf1,\qquad \mathbf1=(1,1)^T.
+\]
+These equations express the vanishing of \(\dot u\) and of the two external growth rates. We compute the coefficients \(\beta,\mathbf q\) of the quadratic terms in \eqref{eq:S.3.12} by applying the same polynomial identity at three successive phases. At one phase, the factor relation is \begin{equation*} SAA_+=\Delta\Sigma+C_+S_+, \qquad S=t-a, \tag{S.3.14}\label{eq:S.3.14} \end{equation*} Coefficient vectors are ordered by ascending powers in the basis $(1,t,\ldots,t^8)$, with the parametrisations \begin{equation*} \begin{aligned} A_+(t)&=t^4+\sum_{j=0}^3a_j^+t^j,\\ \Sigma(t)&=t^3+\sum_{j=0}^2\sigma_jt^j,\\ R_+(t)&:=C_+S_+(t)=\varrho_0+\varrho_1t. \end{aligned} \tag{S.3.14a}\label{eq:S.3.14a} \end{equation*} The nine unknowns are ordered as \begin{equation*} x=(a_0^+,a_1^+,a_2^+,a_3^+, \sigma_0,\sigma_1,\sigma_2,\varrho_0,\varrho_1)^T. \tag{S.3.14b}\label{eq:S.3.14b} \end{equation*} For a polynomial $f$, let $\operatorname{sh}_j(f)$ be the coefficient vector of $t^jf$ padded to length nine. The $9\times9$ coefficient matrix is \begin{equation*} \begin{aligned} \mathcal M_{\rm ph}(A,S,\Delta) &=[\,\mathcal A(A,S)\mid\mathcal D(\Delta)\mid\mathcal R\,],\\ \mathcal A(A,S) &=[\,\operatorname{sh}_0(SA)\ \operatorname{sh}_1(SA)\ \operatorname{sh}_2(SA)\ \operatorname{sh}_3(SA)\,],\\ \mathcal D(\Delta) &=[\,-\operatorname{sh}_0(\Delta)\ -\operatorname{sh}_1(\Delta)\ -\operatorname{sh}_2(\Delta)\,],\\ \mathcal R&=[\,-\mathbf e_0\ -\mathbf e_1\,]. \end{aligned} \tag{S.3.14c}\label{eq:S.3.14c} \end{equation*} Here $\mathbf e_0,\mathbf e_1$ are the first two standard coordinate vectors in $\mathbb R^9$. At order zero in the perturbation parameter, the right-hand side is the coefficient vector of $-SAt^4+\Delta t^3$. Expand the polynomial identity through second order in the parameter $\epsilon$. For $m=1,2$, the coefficient matrix is again \eqref{eq:S.3.14c}. The right-hand side is $$ [\epsilon^m]\{-SAt^4+\Delta t^3\} $$ minus the contributions from lower-order coefficients of $A_+,\Sigma$, and $R_+$ in the product expansions.
+
+Since $S_+$ is monic, the solution satisfies $C_+=\varrho_1$ and $S_+=R_+/\varrho_1=t+\varrho_0/\varrho_1$. Division by $S$ gives the coordinates of the \emph{initial} phase,
+\begin{equation*}
+\Sigma=SH_{\rm in}+U_{\rm in},\qquad \deg U_{\rm in}<1.
+\tag{S.3.14d}\label{eq:S.3.14d}
+\end{equation*}
+The division is performed coefficientwise at each order. The norm coordinate for this phase is $C_+$, the squared norm at the next phase. Index the three successive polynomial pairs by $(A^{(j)},S^{(j)})$, $j=0,1,2$. At step $j$, the solution gives $(A^{(j+1)},S^{(j+1)},\Sigma^{(j)},C^{(j)})$. Define $H^{(j)},U^{(j)}$ by $\Sigma^{(j)}=S^{(j)}H^{(j)}+U^{(j)}$. The state coordinates are $(S^{(j)},C^{(j)},H^{(j)},U^{(j)})$. Take $S^{(0)}=t-a$ fixed and $A^{(0)}=P+\epsilon p$, choosing the cubic perturbation $p$ so that $[\epsilon]U^{(0)}=1$ and the first-order $(C^{(0)},H^{(0)})$ increments vanish. The invertible matrix $J_{\rm lift}$ in Section~\ref{sec:weight-coordinates} determines $p$. Solve the system successively at the $P,Q,P$ phases. Two restarts take the initial state to state $2$, whose coordinates are determined by the third system. With the components ordered as $B=(B_C,B_0,B_1)$, define \begin{equation*} \beta=[\epsilon^2](U^{(2)}-U^{(0)}), \qquad \mathbf q=[\epsilon^2](B^{(2)}-B^{(0)}). \tag{S.3.14e}\label{eq:S.3.14e} \end{equation*} Here $B^{(j)}$ consists of the increments of $C^{(j)}$ and the constant and linear coefficients of $H^{(j)}$ from their values on the two-cycle. Equations \eqref{eq:S.3.14a}--\eqref{eq:S.3.14e} determine the nonlinear coefficients at the initial phase. The verification in Section~\ref{supp:verification} uses this recursion and proves that both coefficient matrices are invertible throughout the parameter box.
+
+\begin{lemma}[Equilibrium branch and transverse Hopf point]\label{lem:hopf-point}
+For \(q\in Q_H\), the equilibrium equations following \eqref{eq:S.3.13} have a unique solution with \(a\in[0.2952193,0.29521955]\) and positive \(c_-,c_+\). The three functions \(\alpha,c_-,c_+\) are analytic in \(q\), and \eqref{eq:S.3.13} is an equilibrium of \(G_q\). Let $J^{\rm sc}(q)=D_zG_q(z_*(q))$. There is a unique $q_*$ in the interior of $Q_H$ for which $J_*^{\rm sc}=J^{\rm sc}(q_*)$ has spectrum
+\begin{equation*} -1,\ 1,\ 2,\ \pm i\omega_*,\ 1\pm i\omega_*, \qquad 3.72<\omega_*<3.724. \tag{S.3.15}\label{eq:S.3.15} \end{equation*}
+All seven eigenvalues are simple. The branch $\lambda_H(q)$ through $i\omega_*$ satisfies
+\begin{equation*} \left|\frac{d}{dq}\operatorname{Re}\lambda_H(q_*)\right|>1.94. \tag{S.3.16}\label{eq:S.3.16} \end{equation*}
+
+The Hopf eigenvector has a nonzero $a$-component. Uniformly on the certified branch,
+\begin{equation*} \min_i(w_i^P,w_i^Q)>2^{-19},\qquad c_->2^{-15},\qquad c_+>1/4, \end{equation*}
+and $q_*$ is more than $2^{-41}$ from either endpoint of $Q_H$. \end{lemma}
+
+\begin{proof}
+Set \(v=(A_+,-A_-)^T\) and \(r=\mathsf T v\). The certificate gives \(A_-<0<A_+\) and \(r_->0\) throughout the parameter rectangle. Every positive solution of the equation $A_-c_-+A_+c_+=0$ is a positive multiple of \(v\), so the two rate equations reduce to \(r_--r_+=0\). For each \(q\in Q_H\), the difference \(r_--r_+\) has opposite signs at the endpoints of the \(a\)-interval. Its derivative with respect to \(a\) lies between \(-161517.159\) and \(-161516.321\). Monotonicity and the implicit-function theorem give the unique analytic branch \(a=\alpha(q)\). On that branch \(c=2v/r_-\).
+
+We compute the characteristic polynomial of the linearisation. At an equilibrium, denote the variations of the logarithms of the external masses by $\varphi_g=\delta e_g/c_g$, and define \begin{equation*} \begin{gathered} k=\kappa(\alpha),\quad p_{\rm lin}=\sum_gc_gA_g'(\alpha),\quad \mathbf A_c=(c_gA_g(\alpha))_g,\\ q_{\rm lin}=\sum_gc_gV_g'(\alpha),\quad \mathsf V_c=(c_gV_g(\alpha))_g,\quad \ell=(\ell_g(\alpha))_g,\quad D B=(d_g[B])_g. \end{gathered} \tag{S.3.17a}\label{eq:S.3.17a} \end{equation*} The linearisation of \eqref{eq:S.3.12} is \begin{equation*} \lambda a=ku,\qquad \lambda u=p_{\rm lin}a+u+\mathbf A_c\varphi,\qquad \lambda B=q_{\rm lin}a+B+\mathsf V_c\varphi,\qquad \lambda\varphi=\ell u+DB. \tag{S.3.17b}\label{eq:S.3.17b} \end{equation*} In this notation the equilibrium equations are \begin{equation*} \mathbf A_c\mathbf1=0,\qquad D\mathsf V_c\mathbf1=2\mathbf1. \tag{S.3.17c}\label{eq:S.3.17c} \end{equation*} The second identity follows from $B_*=-\mathsf V_c\mathbf1$ and $0=2\mathbf1+DB_*$.
+
+For $\lambda\ne0,1$, let $\theta=\lambda(\lambda-1)$ and $\zeta=\lambda\varphi$. Eliminating $a,B$ from \eqref{eq:S.3.17b} gives \begin{equation*} (\theta-kp_{\rm lin})u-\mathbf A_c\zeta=0, \qquad (\theta I_2-D\mathsf V_c)\zeta-(\theta\ell+kDq_{\rm lin})u=0. \tag{S.3.17d}\label{eq:S.3.17d} \end{equation*} With $\chi=\zeta-\ell u$, this becomes the eigenvalue problem \begin{equation*} \theta\binom u\chi= \mathcal M\binom u\chi,\qquad \mathcal M= \begin{pmatrix} kp_{\rm lin}+\mathbf A_c\ell&\mathbf A_c\\ D\mathsf V_c\ell+kDq_{\rm lin}&D\mathsf V_c \end{pmatrix}. \end{equation*} Equation \eqref{eq:S.3.17c} gives $\mathcal M(0,\mathbf1)^T=2(0,\mathbf1)^T$. The same elimination applied to the determinant in \eqref{eq:S.3.17b} gives \begin{equation*} \det(\lambda I-J^{\rm sc}(q))=(\lambda-1) \det\{\lambda(\lambda-1)I_3-\mathcal M\}. \tag{S.3.17f}\label{eq:S.3.17f} \end{equation*} To verify \eqref{eq:S.3.17f}, perform the eliminations leading to \eqref{eq:S.3.17d} for $\lambda\ne0,1$, restore the factors $\lambda$ and $\lambda-1$, and compare the resulting monic polynomials of degree seven. The two polynomials agree for all $\lambda\ne0,1$, hence everywhere. There is also a direct explanation for the factor $\lambda-1$. $D:\mathbb R^3\to\mathbb R^2$ has a nonzero kernel, and $(a,u,B,\varphi)=(0,0,B_{\ker},0)$, $DB_{\ker}=0$, is an eigenvector for $\lambda=1$ when $B_{\ker}\ne0$.
+
+If $q_\theta$ denotes the monic quadratic factor obtained after removing the eigenvalue $2$ of $\mathcal M$, the characteristic polynomial factors exactly as
+\begin{equation*} (\lambda+1)(\lambda-1)(\lambda-2) q_\theta(\lambda(\lambda-1)). \end{equation*}
+
+To compute the two coefficients of this quadratic, set $n_g=A_g(\alpha)$, $c=(c_-,c_+)^T$, $\mathsf T=D(V_-,V_+)$, $\varrho_{\rm bal}=c_-n_-=-c_+n_+$, $g_{\rm lin}=\mathsf T'(\alpha)c=Dq_{\rm lin}$, $\delta_\ell=\ell_- -\ell_+$, $\delta_g=(g_{\rm lin})_--(g_{\rm lin})_+$, $\sigma=c_+\mathsf T_{-,+}+c_-\mathsf T_{+,-}$, $d=2-\sigma$. Because $\mathsf T\operatorname{diag}(c)\mathbf1=2\mathbf1$, its two eigenvalues are $2,d$, and $(1,-1)$ is a left eigenvector for $d$. Hence \begin{equation*} \operatorname{tr}\mathcal M-2 =kp_{\rm lin}+\varrho_{\rm bal}\delta_\ell+d=:\tau. \end{equation*} For $d\ne0$, block elimination and that left eigenvector give \begin{equation*} \frac{\det\mathcal M}{2} =k\{dp_{\rm lin}-\varrho_{\rm bal}\delta_g\}=:K_\theta; \tag{S.3.20}\label{eq:S.3.20} \end{equation*} explicitly, $\det(D\mathsf V_c)=2d$, $\mathbf A_c(D\mathsf V_c)^{-1}=\mathbf A_c/d$, and the term $\mathbf A_c\ell=\varrho_{\rm bal}\delta_\ell$ cancels from the Schur complement. Both sides of \eqref{eq:S.3.20} are polynomial in the displayed entries, so the identity also holds when $d=0$. Hence \begin{equation*} q_\theta(\theta)=\theta^2-\tau\theta+K_\theta. \tag{S.3.21}\label{eq:S.3.21} \end{equation*} The verification code denotes $K_\theta$ by $q_0$ in its calculation of $(\tau,q_0)$.
+
+Define \begin{equation*} \mathscr D_\theta=\tau^2-4K_\theta. \end{equation*} On the whole branch $\mathscr D_\theta<-55.40$. At the two rational endpoints of $Q_H$, the function $\mathcal H_H=\tau/2-\mathscr D_\theta/4$ has opposite signs. Its derivative along the equilibrium branch lies in $(109.89,110.82)$, so the function has a unique simple zero. At that zero the two $\theta$-roots are $-\omega_*^2\pm i\omega_*$, whose preimages are the four nonreal eigenvalues in \eqref{eq:S.3.15}. For the branch through $i\omega_*$, differentiation of $\theta=\lambda(\lambda-1)$ at $\lambda=i\omega_*$ gives \begin{equation*} \frac{d}{dq}\operatorname{Re}\lambda_H =-\frac{\mathcal H_H'}{1+4\omega_*^2}. \end{equation*} The certified intervals $3.72<\omega_*<3.724$ and $109.89<\mathcal H_H'<110.82$ give \eqref{eq:S.3.16}.
+
+If an eigenvector for the critical eigenvalue had $u=0$, \eqref{eq:S.3.17d} would give $\mathbf A_c\zeta=0$. Here $\mathbf A_c=\varrho_{\rm bal}(1,-1)$ with $\varrho_{\rm bal}\ne0$, so $\zeta$ is proportional to $\mathbf1$. A nonzero eigenvector has $\zeta\ne0$, and the second equation in \eqref{eq:S.3.17d}, together with $D\mathsf V_c\mathbf1=2\mathbf1$, then forces $\theta=2$. This contradicts the certified nonreal $\theta$-root. Since $\dot a=\kappa u$ and $\kappa\ne0$, the $a$-component is nonzero.
+
+The rational interval and Sturm computations establishing these inequalities are described in Section~\ref{supp:verification}. Equations \eqref{eq:S.3.17a}--\eqref{eq:S.3.21} give the characteristic polynomial. \end{proof}
+
+\section{Weight coordinates and the return-map expansion}\label{sec:weight-coordinates}
+
+Lemma~\ref{lem:hopf-point} locates the crossing in polynomial coordinates. To construct a CG orbit we need an expansion of \(T_4^2\) on the weight simplex whose remainder is summable along the orbit.
+
+Translate every centred node by five, so all eight nodes lie in $(1,10)$. At the $P$-phase of the two-cycle, let $w_i^*(a)=w_i^P(a)$ and
+\begin{equation*} s_1=\partial_aw_1^*(a)>1/16. \end{equation*} Formula \eqref{eq:S.3.5} is affine in $a$, so $s_1$ is independent of $a$. The lower bound holds uniformly for every $q\in Q_H$.
+
+For a nearby eight-component weight vector define
+\begin{equation*} \begin{aligned} a_{\rm wt}&=\frac{w_1-w_1^*(0)}{s_1},\\ \zeta_j&=w_{j+1}-w_{j+1}^*(a_{\rm wt}),\quad1\le j\le4,\\ E_-&=w_7,\qquad E_+=w_8. \end{aligned} \tag{S.4.2}\label{eq:S.4.2} \end{equation*}
+The sixth core weight is fixed by $\sum_iw_i=1$. We denote the affine coordinate map in \eqref{eq:S.4.2} by $\chi_q$ and abbreviate $E=(E_-,E_+)$. For fixed $q$, $\chi_q$ is affine in the weights and its inverse is affine in the coordinates. The coefficients of both maps are analytic in $q$. We abbreviate $a_{\rm wt}$ to $a$ when only weight coordinates are in use.
+
+For $p=1,t,t^2,t^3$, the first variation of \eqref{eq:S.3.14} at fixed $a$ gives the corresponding column $(\delta C,\delta H_0,\delta H_1,\delta U)^T$ of $J_{\rm lift}$. The interval calculation in Section~\ref{supp:verification} gives, for every $q\in Q_H$ and $0.2952193\le a\le0.29521955$, {\small \setlength{\arraycolsep}{3pt} \begin{equation*} J_{\rm lift}\in \begin{pmatrix} [12,13]&[-222,-221]&[452,453]&[-2582,-2581]\\ [-729,-728]&[1693,1694]&[-9071,-9070]&[28934,28935]\\ [485,486]&[-1124,-1123]&[6038,6039]&[-19226,-19225]\\ [-4,-3]&[0,1]&[-26,-25]&[45,46] \end{pmatrix}. \end{equation*} } The displayed intervals are rounded outwards. For the inverse $R$ of the midpoint of the full rational enclosure, interval arithmetic gives $\|I-RJ_{\rm lift}\|_\infty<1/4$. The Neumann series then gives $\|J_{\rm lift}^{-1}\|_\infty<2^{20}$.
+
+To rescale the weights, we need the derivative of the map from polynomial coefficients to weights. For $\mathbf n=(u,B_C,B_0,B_1)$, define \begin{equation*} p=J_{\rm lift}^{-1}(B_C,B_0,B_1,u)^T,\qquad \delta w_i=w_i^*(a) \left\{\frac{B_C}{C}-\frac{p(\xi_i)}{P(\xi_i)}\right\}, \tag{S.4.2a}\label{eq:S.4.2a} \end{equation*} and \begin{equation*} (K_{\rm wt}(a)\mathbf n)_j=\delta w_{j+1} -\frac{\partial_aw_{j+1}^*(a)}{s_1}\delta w_1, \qquad1\le j\le4. \end{equation*} In the proof of Lemma~\ref{lem:tangent-conjugacy}, any vector in the kernel of \(K_{\rm wt}(a)\) satisfies a homogeneous system with a positive definite Gram matrix. Hence \(K_{\rm wt}(a)\) is invertible. At the equilibrium of \eqref{eq:S.3.12}, let \begin{equation*} \mathbf n_*=(0,B_*),\qquad B_*=-\sum_gc_gV_g(\alpha,q),\qquad v_*(q)=K_{\rm wt}(\alpha(q))\mathbf n_*. \end{equation*} The bound on the inverse matrix and the barycentric formulas give \begin{equation*} |v_*|+|c_-|+|c_+|<2^{500001}. \tag{S.4.2e}\label{eq:S.4.2e} \end{equation*} Hence $v_*$ is obtained algebraically from the certified data, and the estimates below include its derivatives with respect to $q$.
+
+The scalar coordinates have the order $\mathbf n=(u,B_C,B_0,B_1)$, while the right-hand side in \eqref{eq:S.4.2a} uses the row order of $J_{\rm lift}$, namely $(B_C,B_0,B_1,u)$.
+
+\begin{lemma}[Uniform bounds for the exact weight map]\label{lem:weight-map-bounds}
+Fix $q\in Q_H$. On the set
+\begin{equation*} |a_{\rm wt}-\alpha(q)|\le2^{-24},\qquad |\zeta|+|E_-|+|E_+|\le2^{-1000000}, \tag{S.4.3}\label{eq:S.4.3} \end{equation*}
+the exact return map $F_q=\chi_qT_4^2\chi_q^{-1}$ extends analytically to signed weights, and its derivatives with respect to the parameter and state variables satisfy
+\begin{equation*} \max_{|\gamma|\le5} \left\|\partial_{(q,a_{\rm wt},\zeta,E)}^\gamma F_q\right\| <2^{1000000}. \tag{S.4.4}\label{eq:S.4.4} \end{equation*}
+
+With $v_*(q)=K_{\rm wt}(\alpha(q))\mathbf n_*$ as above, rescale the variables by
+\begin{equation*} \zeta=tV,\qquad E_g=t^2\mathcal E_g,\qquad t^+=\frac{t}{1+t}. \tag{S.4.5}\label{eq:S.4.5} \end{equation*}
+Here $\mathcal E=(\mathcal E_-,\mathcal E_+)$ and $z=(a,V,\mathcal E)$. The scale $t$ in \eqref{eq:S.4.5} equals $1/n$ along the discrete orbit, so the next two-restart iterate has scale $t^+=1/(n+1)$.
+
+For
+\begin{equation*} |a-\alpha(q)|\le2^{-24},\quad |V-v_*(q)|\le1,\quad |\mathcal E_g-c_g(q)|\le2^{-20},\quad |t|\le2^{-2000000}, \tag{S.4.6}\label{eq:S.4.6} \end{equation*}
+the exact rescaled map has the following analytic expansion for either sign of $t$
+\begin{equation*} \widehat F_q(t,z) =z+tG_q^{\rm wt}(z)+t^2R_q(t,z), \tag{S.4.7}\label{eq:S.4.7} \end{equation*}
+Here $G^{\rm wt}(q,z)=G_q^{\rm wt}(z)$ and $R(t,q,z)=R_q(t,z)$. Let $\mathcal Z(q)$ denote the state box in \eqref{eq:S.4.6} at fixed $q$, and set $\mathcal Z_H=\{(q,z):q\in Q_H,\ z\in\mathcal Z(q)\}$. These functions satisfy the joint bounds
+\begin{equation*} \|G^{\rm wt}\|_{C^3(\mathcal Z_H)}<2^{3000000}, \qquad \sup_{|t|\le2^{-2000000}} \|R(t,\cdot)\|_{C^1(\mathcal Z_H)}<2^{3000000}, \tag{S.4.8}\label{eq:S.4.8} \end{equation*}
+including the corresponding bounds for Fr\'echet derivatives in the maximum or Euclidean norm. Throughout \eqref{eq:S.4.3}, both successive residual polynomials have modulus greater than $2^{-31}$ at each of the eight nodes. For $t>0$ in \eqref{eq:S.4.6}, the resulting core weights and $\mathcal E_g$ are positive. \end{lemma}
+
+\begin{proof}
+The interval bounds in Section~\ref{sec:hopf-point} place $\alpha(q)$ more than $2^{-24}$ from both endpoints of $[0.2952193,0.29521955]$ for every $q\in Q_H$. Thus \eqref{eq:S.4.3} lies within the interval on which the core weights are bounded below. For the $q$-derivatives, define $\overline Q(t)=\prod_{r\in R_Q}(t-r)$, $\mathscr U(t)=P(t)\overline Q(t)$, and $$ \Phi_\pm(t,q)=\mathscr U(t)(t-q)\pm C. $$ For each of the selected roots $x(q)$, differentiation of $\Phi_\pm(x(q),q)=0$ gives, for $1\le k\le5$, \begin{equation*} \begin{aligned} x^{(k)}=-\frac{1}{\partial_t\Phi_\pm}\Bigg\{& \sum_{r=2}^k\partial_t^r\Phi_\pm B_{k,r}(x',\ldots,x^{(k-r+1)})\\ &{}-k\sum_{r=0}^{k-1}\mathscr U^{(r)} B_{k-1,r}(x',\ldots,x^{(k-r)})\Bigg\}. \end{aligned} \tag{S.4.9}\label{eq:S.4.9} \end{equation*} Here $B_{j,r}$ are the partial Bell polynomials, $B_{0,0}=1$, and an empty first sum is zero. Formula \eqref{eq:S.4.9} is the rearrangement of $$ \frac{d^k}{dq^k}\{\Phi_\pm(x(q),q)\} =\sum_{r=1}^k\partial_t^r\Phi_\pm B_{k,r} -k\sum_{r=0}^{k-1}\mathscr U^{(r)}B_{k-1,r}=0. $$ The root enclosures give $|\partial_t\Phi_\pm|>2^{-14}$ and bound every displayed derivative of $\Phi,\mathscr U$ by $2^{44}$. Substitution in \eqref{eq:S.4.9} gives \begin{equation*} |x'|<2^{58},\quad |x''|<2^{175},\quad |x'''|<2^{294},\quad |x''''|<2^{420},\quad |x^{(5)}|<2^{550}. \tag{S.4.10}\label{eq:S.4.10} \end{equation*} In the last estimate, the largest bound for a Bell polynomial term comes from $5x'x''''$ and is less than $2^{58+420+3}=2^{481}$. There are fewer than $2^9$ terms. The coefficient bound $2^{44}$ and $1/|\partial_t\Phi_\pm|<2^{14}$ give a total below $2^{548}$.
+
+Differentiating the elementary symmetric functions through order five now bounds every coefficient of $P,Q_q,\Delta,H$ and its $q$-derivatives by $2^{1024}$. Since $|\Delta'(\xi_i)|$ is a product of five gaps greater than one, five applications of the quotient rule to \eqref{eq:S.3.5} give \begin{equation*} |\partial_q^kw_i^*(a)|+ |\partial_q^k\partial_aw_i^*(a)|<2^{10000}, \quad0\le k\le5. \end{equation*} Together with $s_1>1/16$, the explicit affine formulas \eqref{eq:S.4.2} give \begin{equation*} \|D^k\chi_q\|+\|D^k\chi_q^{-1}\|<2^{10000(k+1)}, \quad0\le k\le5, \tag{S.4.12}\label{eq:S.4.12} \end{equation*} for derivatives with respect to $q$ and the state variables.
+
+To bound derivatives of the CG map, first estimate the inverse of the Gram matrix $\Gamma$ in \eqref{eq:S.2.3} for the measure $\sum_iw_i\lambda_i\delta_{\lambda_i}$. On the two-cycle, four core nodes have weights greater than $2^{-19}$ and mutual gaps greater than one. Cauchy--Binet bounds the determinant from below, and the trace bounds the other eigenvalues from above. This gives
+\begin{equation*} \det\Gamma>2^{-76},\qquad \operatorname{tr}\Gamma<2^{26}, \qquad \|\Gamma^{-1}\|_2<2^{159},\quad \|\Gamma^{-1}\|_\infty\le2\|\Gamma^{-1}\|_2<2^{160}. \end{equation*}
+At fixed $a,q$, the change of the sixth core weight is $-\sum_{j=1}^4\zeta_j-E_--E_+$. Thus the vector of all eight weights differs from its value on the family of fixed points by at most $4\delta$ in the maximum norm and $8\delta$ in the $\ell^1$ norm, where $\delta=2^{-1000000}$ in \eqref{eq:S.4.3}. Each single-node contribution to $\Gamma$ per unit weight has row-sum norm at most $\lambda_i^4+\lambda_i^5+\lambda_i^6+\lambda_i^7<2^{24}$, so $\|\delta\Gamma\|_\infty<2^{-999972}$. The Neumann series then bounds $\|\Gamma^{-1}\|$ by $2^{164}$. The entries of $\Gamma$ and $\boldsymbol m$ in the coefficient equation $\Gamma\boldsymbol c_{\rm res}=-\boldsymbol m$ are polynomials in the weights and nodes. With the weights treated as independent variables, \eqref{eq:S.4.10} bounds the joint derivatives of the matrix and right-hand side with respect to weights, nodes, and $q$ through order five by $2^{2000}$. Repeated differentiation of $\Gamma^{-1}\Gamma=I$ gives sums of products \begin{equation*} \Gamma^{-1}(D^{\gamma_1}\Gamma)\Gamma^{-1}\cdots (D^{\gamma_r}\Gamma)\Gamma^{-1},\qquad \gamma_1+\cdots+\gamma_r=\gamma, \end{equation*} with $r\le|\gamma|\le5$ and fewer than $6!\,2^5$ terms. The derivatives of the coefficients and of the residual factors evaluated at the nodes, through order five, are below $2^{20000}$.
+
+To bound the denominator of \eqref{eq:S.2.4}, use the product $\pm C$ of the two monic factors at each selected node on the fixed-point family. All roots of the two quartics and all selected nodes lie in $(-4,5)$. Hence each quartic has modulus below $10^4<2^{14}$ both at the nodes and at $-5$. Since $C>1/4$, each factor has modulus above $2^{-16}$ at every selected node. Dividing by its value at $-5$ gives a modulus above $2^{-30}$ for the residual polynomial at each node in either phase. As a core weight is greater than $2^{-19}$, the normalising denominator in \eqref{eq:S.2.4} \begin{equation*} Z(w)=\sum_iw_ip_w(\lambda_i)^2 \end{equation*} satisfies $Z>2^{-79}$ on the fixed-point family. Differentiating the moment equations gives \begin{equation*} \|D\,p_w(\lambda_i)\|<2^{20000}. \end{equation*} For the perturbation of the weights we can keep the nodes fixed. On either phase, $\lambda_i<10$ and $|w_i|\le2$ give
+\[
+ \|\boldsymbol m\|_\infty<2^{14},\qquad
+ \|D_w\boldsymbol m\|_\infty<2^{13},\qquad
+ \|D_w\Gamma\|_\infty<2^{27}.
+\]
+These bounds follow by summing the eight node contributions. Wherever $\|\Gamma^{-1}\|_\infty<2^{164}$, the moment equations give $\|\boldsymbol c_{\rm res}\|_\infty<2^{178}$. Differentiating them gives $\|D_w\boldsymbol c_{\rm res}\|_\infty<2^{370}$. Evaluation of the coefficient perturbation at a node introduces a factor of at most $\sum_{j=1}^4 10^j<2^{14}$, so $|p_w(\lambda_i)|$ and $\|D_wp_w(\lambda_i)\|_\infty$ are below $2^{400}$. For $N_i(w)=w_i p_w(\lambda_i)^2$, the product rule now bounds $|N_i|$, $\|D_wN_i\|_\infty$ and $\|D_wZ\|_\infty$ by $2^{810}$.
+
+On the segment from the $P$-phase weights to the initial weights the maximum displacement is $4\delta$. Hence $|\delta Z|<2^{810}\,4\delta<2^{-900000}$ and $Z>2^{-80}$ throughout. Differentiating $(T_4w)_i=N_i(w)/Z(w)$ gives $\|D_wT_4\|_\infty<2^{1800}$ there. The intermediate weights therefore differ from the $Q$-phase weights by at most $2^{1802}\delta<2^{-900000}$. Along this second segment the perturbation of the Gram matrix has norm below $8\cdot2^{24}2^{-900000}$, so the perturbation multiplied by the unperturbed inverse again has norm below $1/2$ and $\|\Gamma^{-1}\|_\infty<2^{164}$. The same fixed-node derivative bounds give $|\delta Z|<2^{810+1802}\delta<2^{-900000}$ and $Z>2^{-80}$ on this segment as well. The changes in the residual polynomial at each node on the two segments are at most $2^{402}\delta$ and $2^{2202}\delta$, respectively, both below the certificate's $2^{-980000}$ bound. Subtracting either factor variation from the corresponding lower bound on the fixed-point family proves \begin{equation*} |p_w(\lambda_i)|>2^{-31},\qquad |p_{T_4w}(\lambda_i)|>2^{-31}, \quad1\le i\le8. \end{equation*}
+
+The preceding factor bound gives $\|D^jZ\|<2^{40020}$ for $0\le j\le5$. Each term obtained by differentiating $1/Z$ has the form $Z^{-r-1}$ times a product of $r\le j$ positive-order derivatives of $Z$. Summing fewer than $720$ terms gives the bound $2^{40020j+500}$. Combining this with the numerator $w_ip_w(\lambda_i)^2$, whose derivatives are below $2^{40020}$, gives the derivative bounds for one restart \begin{equation*} \|D^jT_4\|<2^{50000(j+1)},\qquad0\le j\le5. \tag{S.4.18}\label{eq:S.4.18} \end{equation*} In a fifth derivative of $T_4^2$, every chain-rule term has an outer derivative of order $r\le5$ and inner derivative orders summing to five. Equation \eqref{eq:S.4.18} bounds the base-two logarithm of its norm by $50000(5+2r+1)\le800000$. At fixed $q$, both coordinate maps are affine in their respective state variables. Higher derivatives in \eqref{eq:S.4.12} therefore require differentiation of their coefficients with respect to $q$. At total order five the inner coordinate map contributes at most $10000(5+r)\le100000$ to this logarithm, the outer map contributes at most $60000$, and the base-two logarithm of the number of terms is less than $20000$. The sum is strictly below $1000000$, and the same bound holds for derivatives of lower order. This proves \eqref{eq:S.4.4} for the normalised weight map.
+
+At the fixed point $F_q(a,0,0)=(a,0,0)$, the derivative of the return map is the identity on the tangent space of the fixed set. To compute its action in the $U$ direction at zero external mass, we use \begin{equation*} SPQ=\Delta(SH)+CS,\qquad S=t-a. \end{equation*} For a perturbation $u=dU$, polynomial division gives \begin{equation*} \Delta u=SR_{\rm div}+\varrho,\qquad \deg R_{\rm div}\le5,\quad \varrho\in\mathbb R. \tag{S.4.20}\label{eq:S.4.20} \end{equation*} The polynomials $P,Q$ are coprime. Hence the map $$ (p_{\rm var},q_{\rm var})\longmapsto Qp_{\rm var}+Pq_{\rm var},\qquad \mathcal P_3\times\mathcal P_3\longrightarrow\mathcal P_7, $$ is injective and, by equal dimensions, bijective. Let $(p_{\rm var},q_{\rm var})$ be the unique pair satisfying $Qp_{\rm var}+Pq_{\rm var}=R_{\rm div}$. Define $ (A_0,A_1,A_2)=(P,Q,P), $ $ (p_0,p_1,p_2)=(p_{\rm var},q_{\rm var},p_{\rm var}),\qquad \dot S_j=-j\varrho/C\quad(0\le j\le2). $ For $j=0,1$, direct substitution gives \begin{equation*} C\dot S_j+S(p_jA_{j+1}+A_jp_{j+1}) =-j\varrho+SR_{\rm div}=\Delta u-(j+1)\varrho =\Delta u+C\dot S_{j+1}. \tag{S.4.21}\label{eq:S.4.21} \end{equation*} This is the derivative, coefficient by coefficient, of \begin{equation*} S_jA_jA_{j+1}=\Delta(S_jH+U_j)+CS_{j+1}. \tag{S.4.22}\label{eq:S.4.22} \end{equation*} Here $dS_j=\dot S_j$, $dU_j=u$, and $dC=dH=0$. In the notation of \eqref{eq:S.3.14c}, the coefficient matrix for the first phase is $\mathcal M_{\rm ph}(P,S,\Delta)$ and the matrix for the second phase is $\mathcal M_{\rm ph}(Q_q,S_+,\Delta)$; on the fixed-point family $S_+=S$. These are the two $9\times9$ matrices certified uniformly over the stated $(q,a)$ parameter box, with the same column and unknown ordering as \eqref{eq:S.3.14b}. Their invertibility shows that \eqref{eq:S.4.21} is the derivative of the return map. After two restarts $p_2=p_{\rm var}$, $dU_2=dU_0$, and $dC,dH$ return to their initial values. Only the root of the affine factor undergoes the indicated shear. Since $(a,C,H,U)$ are local coordinates by the invertible maps $J_{\rm lift}$ and $K_{\rm wt}$ described above, and the directions tangent to the fixed-point family return exactly, the derivative of the core return map leaves the $(C,H,U)$-components of each perturbation unchanged.
+
+To first order, $\zeta=K_{\rm wt}(a)\mathbf n$ and $\mathbf n^+=\mathbf n$. The shear changes $a$ by $O(|\mathbf n|)$, so $K_{\rm wt}(a^+)\mathbf n^+=K_{\rm wt}(a)\mathbf n+O(|\mathbf n|^2)$. Thus in the affine weight chart \begin{equation*} D_\zeta(F_q)_\zeta(a,0,0)=I_4. \end{equation*} By \eqref{eq:S.2.4}, the updated weight at each external node equals its current weight times an analytic function. Hence \begin{equation*} (F_q)_{E_g}=E_gm_g,\qquad m_g(a,0,0)=1. \tag{S.4.24}\label{eq:S.4.24} \end{equation*} At a fixed point the two-restart multiplier is $$ m_g(a,0,0)=\{P(g)Q_q(g)/C\}^2=(-C/C)^2=1. $$
+
+For $t\ne0$, define the rescaled coordinates after the return by \begin{equation*} V^+=(1+t)(F_q)_\zeta/t,\qquad \mathcal E_g^+=(1+t)^2(F_q)_{E_g}/t^2. \tag{S.4.25}\label{eq:S.4.25} \end{equation*} After substituting $\zeta=tV$ and $E=t^2\mathcal E$, the normal component $(F_q)_\zeta$ vanishes at $t=0$ and is analytically divisible by $t$. The exact factor $E_g$ in \eqref{eq:S.4.24} removes the second apparent singularity. Taylor's integral formula gives \eqref{eq:S.4.7}. Denote the $a$-component of $F_q$ by $(F_q)_a$ and its normal component by $(F_q)_\zeta$. Then, with every derivative on the right evaluated at $(a,0,0)$, \begin{equation*} \begin{aligned} G_a&=D_\zeta(F_q)_a[V],\\ G_V&=V+\tfrac12D_{\zeta\zeta}^2(F_q)_\zeta[V,V] +\sum_gD_{E_g}(F_q)_\zeta\,\mathcal E_g,\\ G_{\mathcal E_g}&=\mathcal E_g \{2+D_\zeta m_g[V]\}. \end{aligned} \end{equation*} Derivatives of $G$ of order at most three in $q,z$ involve derivatives of $F_q$ of order at most five, all bounded by \eqref{eq:S.4.4}. The value of the integral remainder and each of its first $q,z$ derivatives contain at most three factors among $V,\mathcal E$. By \eqref{eq:S.4.2e}, the base-two logarithm of the componentwise bound is below $1000000+3(500001)+100=2500103$. For a derivative of order $j\le3$ in the eight variables $(q,z)$, expansion in coordinate directions introduces a factor of at most $8^j$ for inputs of unit maximum or Euclidean norm. The Euclidean norm of the output introduces a further factor of at most $\sqrt7$. Since $\sqrt7\,8^3<2^{11}$, the operator bounds stay below $2^{3000000}$ throughout $\mathcal Z_H$. This gives \eqref{eq:S.4.8}. The bound on $t$ ensures that \eqref{eq:S.4.5} satisfies \eqref{eq:S.4.3}. The bounds $c_->2^{-15}>2^{-20}$ and $c_+>1/4$ give $\mathcal E_g>0$. \end{proof}
+
+Section~\ref{supp:verification} explains how the numerical bounds in this proof are verified.
+
+\section{The Hopf point in weight coordinates}\label{sec:hopf-weight-coordinates}
+
+Equation~\eqref{eq:S.4.7} gives the leading vector field in weight coordinates. We show that the change from scalar coordinates to weights preserves both the eigenvalue crossing in \eqref{eq:S.3.12} and the $a$-component of the critical eigenvector.
+
+\begin{lemma}[Conjugacy of the linearisations]\label{lem:tangent-conjugacy}
+Along the equilibrium branch, the leading vector fields in scalar and weight coordinates are analytically conjugate. The differential $L$ of the conjugacy is invertible and satisfies \begin{equation*} J_*^{\rm wt}=LJ_*^{\rm sc}L^{-1},\qquad \|L\|_2<2^{5000}. \tag{S.5.1}\label{eq:S.5.1} \end{equation*} The differential $L$ preserves the $a$-component of every perturbation. We may therefore normalise the Hopf eigenvector in weight coordinates by $v_a=1$, and then \begin{equation*} \|v\|_2<2^{30000}. \tag{S.5.2}\label{eq:S.5.2} \end{equation*} \end{lemma}
+
+\begin{proof}
+Let $A$ be the monic quartic at the current restart and let $h$ be its squared norm on the six core nodes. Near the two-cycle, $A(\xi_i)\ne0$ at each core node, since $P(\xi_i)Q_q(\xi_i)=C>0$ on the two-cycle. The orthogonality conditions are then equivalent to the existence of a monic linear polynomial $S$ such that \begin{equation*} w_i=\frac{hS(\xi_i)}{A(\xi_i)\Delta'(\xi_i)}. \tag{S.5.3}\label{eq:S.5.3} \end{equation*} Indeed, multiplying by $A(\xi_i)\xi_i^j$ and summing reduces the assertion to the degree-five Lagrange coefficient identity for $S(t)t^j$, $0\le j\le3$. The normalisation is given explicitly by \begin{equation*} h^{-1}=\sum_{i=1}^6\frac{S(\xi_i)}{A(\xi_i)\Delta'(\xi_i)}. \end{equation*} Conversely, the four moment equations imply that the polynomial of degree at most five that interpolates \(w_iA(\xi_i)\Delta'(\xi_i)\) at the six nodes has degree at most one. The Lagrange identity first shows that the coefficient of degree five vanishes, then successively that those of degrees four, three and two vanish. Its linear coefficient is \(\sum_iw_i A(\xi_i)\xi_i^4=\sum_iw_i A(\xi_i)^2=h\), since \(A\) is monic and the moments vanish through degree three. Thus this interpolant is \(hS\).
+
+For a perturbation $P+\epsilon p$ of the current quartic, comparison of coefficients in \eqref{eq:S.3.14} gives a $9\times9$ system. The $4\times4$ matrix $J_{\rm lift}$ maps the coefficients of $p$ to the first variations $(\delta C,\delta H_0,\delta H_1,\delta U)$ in \eqref{eq:S.3.14d}. Interval arithmetic gives \begin{equation*} \|J_{\rm lift}^{-1}\|_\infty<2^{20}. \end{equation*} Hence, with the scalar variables ordered as $\mathbf n=(u,B_C,B_0,B_1)$, \begin{equation*} p=J_{\rm lift}^{-1}(B_C,B_0,B_1,u)^T. \tag{S.5.5}\label{eq:S.5.5} \end{equation*} Here $h$ in \eqref{eq:S.5.3} is the squared norm at the current phase and $C_+$ is the squared norm at the next phase. Let $A_i=A(\xi_i)$ and $A_{+,i}=A_+(\xi_i)$. Orthogonality gives $\sum_iw_i A_i A_{+,i}=h$, since $A_+-A$ has degree at most three. The weights at the next phase are $w_i A_i^2/h$, so
+\[
+ C_+-h=\frac1h\sum_iw_i(A_i A_{+,i}-h)^2 .
+\]
+On the family of fixed points, $A_i A_{+,i}=h=C$ at every core node. Consequently $\delta h=\delta C_+=B_C$ for a core perturbation there. Differentiating \eqref{eq:S.5.3} at fixed $a$ now gives \begin{equation*} \delta w_i=w_i^*(a) \left\{\frac{B_C}{C}-\frac{p(\xi_i)}{P(\xi_i)}\right\}. \end{equation*} If $s_i=\partial_aw_i^*(a)$, the normal displacement in weight coordinates is \begin{equation*} (K_{\rm wt}(a)\mathbf n)_j=\delta w_{j+1}-\frac{s_{j+1}}{s_1}\delta w_1, \qquad1\le j\le4. \tag{S.5.7}\label{eq:S.5.7} \end{equation*}
+
+If $K_{\rm wt}(a)\mathbf n=0$, normalisation implies $\delta w$ is a multiple of the tangent vector $(s_i)_{i=1}^6$ to the fixed-point family. Indeed, since $\sum_i\delta w_i=\sum_is_i=0$, the relations for components $2,\ldots,5$ in \eqref{eq:S.5.7} determine the sixth component as well. Differentiating the four moment equations then gives \begin{equation*} \sum_{\ell=0}^3 \left(\sum_iw_i^*\xi_i^{j+\ell}\right)p_\ell=0, \qquad0\le j\le3. \tag{S.5.8}\label{eq:S.5.8} \end{equation*} The matrix in \eqref{eq:S.5.8} is positive definite because the six nodes are distinct, their weights are positive, and a nonzero polynomial of degree at most three cannot vanish at all six. It follows that $p=0$, and \eqref{eq:S.5.5} gives $\mathbf n=0$. Hence $K_{\rm wt}(a)$ is invertible.
+
+To relate the field \eqref{eq:S.3.12} to the exact two-restart map, consider weights on all eight nodes near the two-cycle. Retain the two external masses $E=(E_-,E_+)$ and normalise the six-node core to have mass one. Apply \eqref{eq:S.3.14d} at the initial phase. The squared norm at the next phase is a coordinate of the initial state. Division of the quotient by the affine factor at the initial phase gives the remaining coordinates. Equations \eqref{eq:S.5.3}--\eqref{eq:S.5.5} and the inverse-function theorem then give analytic scalar coordinates $$ (a,U,B,E),\qquad B=(\delta C,\delta H_0,\delta H_1). $$ Let $\mathscr S_q$ be the exact two-restart map in these coordinates. Assign weight one to $U,B$ and weight two to each $E_g$. Here $O_{\rm w}(j)$ denotes an analytic remainder whose monomials have weighted degree at least $j$. The weighted Taylor expansion of $\mathscr S_q$ at the fixed-point set is \begin{equation*} \begin{aligned} a^+-a&=\kappa(a)U+O_{\rm w}(2),\\ U^+-U&=\beta(a,q)U^2+\sum_gA_g(a,q)E_g+O_{\rm w}(3),\\ B^+-B&=\mathbf q(a,q)U^2+\sum_gV_g(a,q)E_g+O_{\rm w}(3),\\ \log m_g&=\ell_g(a,q)U+d_g(q)[B]+O_{\rm w}(2), \end{aligned} \tag{S.5.8a}\label{eq:S.5.8a} \end{equation*} where $E_g^+=E_gm_g$ and $m_g$ is the analytic external multiplier. The remainders are uniform in the $C^1$ norm on the compact certified parameter box.
+
+Equations \eqref{eq:S.4.20}--\eqref{eq:S.4.22} give $\kappa=2\Delta(a)/C$. For nearby values of $C$ and the two free coefficients of $H$, the simple roots of $\Delta H+C$ determine monic quartic factors continuing $P$ and $Q_q$. Formula~\eqref{eq:S.3.5} gives positive two-cycles for these factors, and the calculation in \eqref{eq:S.4.20}--\eqref{eq:S.4.22} applies to each of them. Thus at $U=E=0$, both $U^+-U$ and $B^+-B$ and their $U$-derivatives vanish for every nearby $(a,B)$. This excludes pure $B$ terms and mixed $UB$ terms in the two middle equations of \eqref{eq:S.5.8a}. At zero external mass, the coefficients of $U^2$ follow from the recursion \eqref{eq:S.3.14a}--\eqref{eq:S.3.14e}. Equations \eqref{eq:S.3.9}--\eqref{eq:S.3.9a} give the external coefficients. Finally, evaluation of the differentiated factor identity at $g$ gives $$ \delta(PQ)(g)=\frac{\Delta(g)-\Delta(a)}{g-a}U \quad\hbox{and}\quad \delta(PQ)(g)=\Delta(g)\delta H(g)+\delta C $$ for a variation in $U$ and for variations tangent to the fixed-point family, respectively. Differentiating $\log\{(P(g)Q_q(g)/C)^2\}$ at its fixed value yields precisely $\ell_gU+d_g[B]$ from \eqref{eq:S.3.6} and \eqref{eq:S.3.10}, which establishes \eqref{eq:S.5.8a}.
+
+For the rescaling, define $$ \Sigma_t(a,u,B,e)=(a,tu,tB,t^2e),\qquad t^+=\frac{t}{1+t}, $$ so that the exact map in the rescaled scalar coordinates is $$ \widehat{\mathscr S}_q(t,\cdot) =\Sigma_{t^+}^{-1}\circ\mathscr S_q\circ\Sigma_t. $$ Equation \eqref{eq:S.5.8a} gives \begin{equation*} \widehat{\mathscr S}_q(t,z) =z+tG_q(z)+t^2R_q^{\rm sc}(t,z), \qquad \|R_q^{\rm sc}\|_{C^1}\le C_{\rm rem}. \tag{S.5.8b}\label{eq:S.5.8b} \end{equation*} Here $C_{\rm rem}$ is a uniform upper bound on the compact parameter and state box. Thus the coefficient of $t$ in the expansion of the rescaled map is the vector field in \eqref{eq:S.3.12}.
+
+Let $\Lambda_t(a,V,e)=(a,tV,t^2e)$ be the weight-coordinate scaling and let $\mathfrak C_q$ be the change from scalar to weight coordinates before rescaling. The map $$ \mathfrak C_{q,t}=\Lambda_t^{-1}\circ\mathfrak C_q\circ\Sigma_t $$ extends analytically to $t=0$, since $a_{\rm wt}=a+t\delta w_1/s_1+O(t^2)$, and \begin{equation*} \mathfrak C_{q,0}(a,u,B,e) =\bigl(a,K_{\rm wt}(a)(u,B),e\bigr). \end{equation*} For $t\ne0$, the two expressions for the return map satisfy \begin{equation*} \widehat F_q(t,\mathfrak C_{q,t}z) =\mathfrak C_{q,t^+}\bigl(\widehat{\mathscr S}_q(t,z)\bigr). \tag{S.5.10}\label{eq:S.5.10} \end{equation*} Both sides extend analytically to $t=0$. Comparing their coefficients of $t$ gives \begin{equation*} G_q^{\rm wt}(\mathfrak C_{q,0}z) =D\mathfrak C_{q,0}(z)G_q(z). \tag{S.5.10a}\label{eq:S.5.10a} \end{equation*} At the critical equilibrium the differential of $\mathfrak C_{q,0}$ is \begin{equation*} L(\delta a,\delta\mathbf n,\delta e) =\bigl(\delta a,K_{\rm wt}(\alpha(q_*))\delta\mathbf n +\partial_aK_{\rm wt}(\alpha(q_*))\mathbf n_*\delta a,\delta e\bigr). \tag{S.5.10b}\label{eq:S.5.10b} \end{equation*} Its diagonal blocks are $1,K_{\rm wt}(\alpha(q_*)),I_2$, so $L$ is invertible. The similarity \eqref{eq:S.5.1} follows from \eqref{eq:S.5.10a}. The off-diagonal block in \eqref{eq:S.5.10b} comes from differentiating $K_{\rm wt}(a)\mathbf n_*$ in $a$.
+
+Direct estimates in \eqref{eq:S.5.3}--\eqref{eq:S.5.7} and \eqref{eq:S.5.10b}, including the off-diagonal block $(\partial_aK_{\rm wt})\mathbf n_*$, are certified in Section~\ref{supp:verification} and give $\|L\|_2<2^{5000}$.
+
+For the eigenvector bound, normalise the Hopf eigenvector in \eqref{eq:S.3.17b} by $a=1$, take $\lambda=i\omega_*$, $\theta=\lambda(\lambda-1)$, and use the first equation in \eqref{eq:S.3.17b} to obtain $u=\lambda/k$. Eliminating $B$ from the last two equations gives \begin{equation*} (\theta I_2-D\mathsf V_c)\varphi=(\lambda-1)\ell u+Dq_{\rm lin},\qquad B=(\lambda-1)^{-1}(q_{\rm lin}+\mathsf V_c\varphi). \tag{S.5.11}\label{eq:S.5.11} \end{equation*} The real matrix $D\mathsf V_c$ has eigenvalues $2$ and $\operatorname{tr}(D\mathsf V_c)-2$, by \eqref{eq:S.3.17c}. At the Hopf point $\theta=-\omega_*^2-i\omega_*$, so for either real eigenvalue $\rho$, \begin{equation*} |\theta-\rho|\ge|\operatorname{Im}\theta|=\omega_*, \qquad |\det(\theta I_2-D\mathsf V_c)|\ge\omega_*^2>1. \tag{S.5.12}\label{eq:S.5.12} \end{equation*} The interval certificate uses \eqref{eq:S.3.6}--\eqref{eq:S.3.10} to bound the blocks in \eqref{eq:S.5.11} \begin{equation*} \begin{gathered} |k|>2^6,\quad 3.72<\omega_*<3.724,\quad |A_g|,|A_g'|<2^{10},\quad |V_g|,|V_g'|<2^{17},\\ |\ell_g|<2^7,\quad |D|_{\max}<2^4,\quad \|\mathsf V_c\|_\infty<2^3,\quad \|q_{\rm lin}\|_\infty<2^2. \end{gathered} \tag{S.5.13}\label{eq:S.5.13} \end{equation*} Section~\ref{supp:verification} verifies these bounds by rational interval arithmetic. Since $D$ has three columns, its induced row-sum norm satisfies \begin{equation*} \|D\|_\infty\le3|D|_{\max}<2^6. \end{equation*} The remaining estimates use this row-sum bound.
+
+The bound for $V_g$ is obtained by using $(V_g)_C=4(P(g)^2+C)$ and the two equations $d_{h_\pm}[V_g]=\mathsf T_{h_\pm,g}$ to determine its affine $H$-component. Differentiation of the same identities bounds $V_g'$.
+
+Now $|u|<1$. Every entry of $\theta I_2-D\mathsf V_c$ has modulus less than $2^{10}$. The row-sum norm of its $2\times2$ adjugate is below $2^{11}$, so \eqref{eq:S.5.12} gives $$ \|(\theta I_2-D\mathsf V_c)^{-1}\|_\infty<2^{11}. $$ The right-hand side of the first equation in \eqref{eq:S.5.11} has infinity norm less than $2^{11}$. Hence $\|\varphi\|_\infty<2^{22}$, and the second equation gives $\|B\|_\infty<2^{27}$. For the eigenvector $v_{\rm scalar}$ in the coordinates $(a,u,B,e)$, the mass increments are $\delta e_g=c_g\varphi_g$. The certificate gives $0<c_g<1$ for both nodes, so the bound on $\varphi$ also bounds $\delta e$. With seven complex components, \begin{equation*} \|v_{\rm scalar}\|_2<2^{29},\qquad \|Lv_{\rm scalar}\|_2<2^{5029}<2^{30000}. \tag{S.5.14}\label{eq:S.5.14} \end{equation*} This is \eqref{eq:S.5.2}. \end{proof}
+
+\section{Construction of a periodic orbit}\label{sec:periodic-orbit}
+
+The nonzero \(a\)-component in Lemma~\ref{lem:tangent-conjugacy} allows us to prescribe the first Fourier coefficient of \(a\) on a periodic orbit. Prescribing its real and imaginary parts fixes the amplitude and phase. Following the amplitude rescaling in \cite[Eq.~(1.5)]{VanDenBergLessardQueirolo2021}, we divide the periodic equation by the prescribed amplitude and solve for the remaining modes, parameter, and frequency.
+
+For $2\pi$-periodic functions we use the following Fourier coefficients and norms \begin{equation*} \begin{aligned} \widehat h_k &=\frac1{2\pi}\int_0^{2\pi}h(\theta)e^{-ik\theta}\,d\theta,\\ \|h\|_{L^2}^2 &=2\pi\sum_k|\widehat h_k|_2^2,\\ \|h\|_{H^1}^2 &=2\pi\sum_k(1+k^2)|\widehat h_k|_2^2. \end{aligned} \end{equation*} We equip the domain $H^1_{\rm per}\times\mathbb R^2$ with the maximum product norm and the range $L^2_{\rm per}$ with its usual norm.
+
+In the rescaled weight coordinates $z=(a,V,\mathcal E)$ of \eqref{eq:S.4.5}, the equilibrium curve is \begin{equation*} z_*^{\rm wt}(q)=(\alpha(q),v_*(q),c_-(q),c_+(q)). \end{equation*} In the Lyapunov--Schmidt reduction we translate the equilibrium to the origin. Let \begin{equation*} f_\mu(x)=G^{\rm wt}_{q_*+\mu} \bigl(z_*^{\rm wt}(q_*+\mu)+x\bigr). \end{equation*} Set $J^{\rm wt}(q)=D_zG_q^{\rm wt}(z_*^{\rm wt}(q))$. At the critical parameter, $J_*^{\rm wt}=J^{\rm wt}(q_*)=LJ_*^{\rm sc}L^{-1}$ by \eqref{eq:S.5.1}. Choose the eigenvector $v$ with $v_a=1$ from Lemma~\ref{lem:tangent-conjugacy} and define \begin{equation*} \psi(\theta)=ve^{i\theta}+\overline v e^{-i\theta}. \end{equation*} Let $X=H^1_{\rm per}([0,2\pi],\mathbb R^7)$ and $Y=L^2_{\rm per}$. The complex equation $(\widehat h_1)_a=0$ imposes the two real conditions $$ \operatorname{Re}(\widehat h_1)_a=0, \qquad \operatorname{Im}(\widehat h_1)_a=0; $$ their common kernel is a closed real subspace $X_\perp\subset X$ of codimension two. For $\mathbf u=(h,\mu,\nu)\in X_\perp\times\mathbb R^2$, define \begin{equation*} \mathcal H(\mathbf u;\varepsilon)= (\omega_*+\nu)(\psi+h)' -\int_0^1Df_\mu(s\varepsilon(\psi+h))(\psi+h)\,ds. \tag{S.6.3}\label{eq:S.6.3} \end{equation*} For $\varepsilon\ne0$, its zeros are the periodic solutions satisfying the phase and amplitude conditions, and \eqref{eq:S.6.3} extends the equation continuously to $\varepsilon=0$.
+
+\begin{lemma}[Contraction for the periodic orbit]\label{lem:periodic-orbit}
+The linearisation $D_0=D_{\mathbf u}\mathcal H(0;0):X_\perp\times\mathbb R^2\to Y$ is invertible and \begin{equation*} \|D_0^{-1}\|<M_H=2^{70000000}. \tag{S.6.4}\label{eq:S.6.4} \end{equation*} On the product of closed balls $$ \mathcal B_H=\{(\mathbf u,\varepsilon):\|\mathbf u\|\le2^{-350000000},\ |\varepsilon|\le\varepsilon_0\}, $$ one has \begin{equation*} \|\partial_\varepsilon\mathcal H(0;\varepsilon)\|<B_H,\qquad \|D_{\mathbf u}^2\mathcal H\|+\|\partial_\varepsilon D_{\mathbf u}\mathcal H\|<L_H, \quad B_H=L_H=2^{70000000}. \tag{S.6.5}\label{eq:S.6.5} \end{equation*} For $\varepsilon_0$ in \eqref{eq:S.1.1}, define \begin{equation*} R_0=2M_HB_H\varepsilon_0=2^{-359999999}. \tag{S.6.6}\label{eq:S.6.6} \end{equation*} Then $\mathcal H(\mathbf u;\varepsilon_0)=0$ has exactly one solution in the closed $R_0$-ball, \begin{equation*} \mathbf u_0=(h_0,\mu_0,\nu_0),\qquad\|\mathbf u_0\|\le R_0. \tag{S.6.7}\label{eq:S.6.7} \end{equation*} \end{lemma}
+
+\begin{proof}
+On Fourier mode $k$, the linearisation with respect to $h$ is $ik\omega_*I-J_*^{\rm wt}$. By \eqref{eq:S.3.15}, it is invertible except at $k=\pm1$. For $k=1$, choose the left eigenvector $\ell$ satisfying $\ell J_*^{\rm wt}=i\omega_*\ell$ and $\ell v=1$. Let $J'=(J^{\rm wt})'(q_*)$. For a right-hand side $y\in Y$ the first-mode equation is
+\[
+ (i\omega_* I-J_*^{\rm wt})\widehat h_1-J'v\,\mu+iv\,\nu=\widehat y_1.
+\]
+Applying $\ell$ and differentiating the simple eigenvalue gives $\ell J'v=\lambda'_H(q_*)$. In real and imaginary parts the parameter and frequency columns are therefore
+\begin{equation*} \begin{pmatrix} -\operatorname{Re}\lambda'_H(q_*)&0\\ -\operatorname{Im}\lambda'_H(q_*)&1 \end{pmatrix}. \tag{S.6.8}\label{eq:S.6.8} \end{equation*}
+The crossing estimate \eqref{eq:S.3.16} gives a nonzero determinant, so these equations determine $\mu$ and $\nu$ independently of the first Lyapunov coefficient. The equation for $k=-1$ is the complex conjugate of the one for $k=1$. The condition $(\widehat h_1)_a=0$ fixes the remaining complex multiple of $v$ because $v_a=1$.
+
+The constant $D=2^{3000010}$ bounds the joint Euclidean operator norms of the first three derivatives of $G^{\rm wt}$. Indeed, the bounds on partial derivatives of order $j$ in \eqref{eq:S.4.8} acquire a factor of at most $\sqrt7\,8^{j/2}$ in this norm. The product formula for each spectral projector $\Pi_\lambda$ of $J_*^{\rm wt}$ has six numerator factors of norm at most $D+5$, and all eigenvalue gaps are at least one. Thus $\|\Pi_\lambda\|_2\le(D+5)^6$ and $\|\Pi_\lambda\|_\infty\le\sqrt7\,(D+5)^6$, both less than $P_0=2^{18100000}$. For $|k|\ge2$, \eqref{eq:S.3.15} and $\omega_*>3.72$ give
+\[
+ \min_{\lambda\in\operatorname{spec}J_*^{\rm wt}} |ik\omega_*-\lambda|\ge1+|k|,
+ \qquad \|(ik\omega_*I-J_*^{\rm wt})^{-1}\|_2\le 7P_0/(1+|k|).
+\]
+Since $(1+k^2)^{1/2}\le1+|k|$, Parseval's identity gives an $L^2$-to-$H^1$ bound of $7P_0$ on these modes. The zero-mode inverse also has norm at most $7P_0$.
+
+Let $z(q)=z_*^{\rm wt}(q)$ and $J(q)=J^{\rm wt}(q)$. By Lemma~\ref{lem:hopf-point}, the interval $|q-q_*|\le 2^{-350000000}$ lies in $Q_H$. Throughout this interval,
+\begin{equation*} \|z'\|_2<2^{21200000},\qquad \|z''\|_2<2^{64000000}. \tag{S.6.10}\label{eq:S.6.10} \end{equation*}
+Indeed, while $\|J(q)^{-1}\|_2\le14P_0$, differentiating $G^{\rm wt}(q,z(q))=0$ gives $\|z'\|_2\le14P_0D<2^{21100014}$ and $\|J'(q)\|_2\le D(1+\|z'\|_2)<2^{24100025}$. Since $\|J(q_*)^{-1}\|_2\le7P_0$ and $7P_0\,2^{-350000000}2^{24100025}<1/2$, the Neumann series gives a strict bound $\|J(q)^{-1}\|_2<14P_0$. By continuity it holds on the entire interval. Differentiating the equilibrium equation again gives $\|z''\|_2\le14P_0D(1+\|z'\|_2)^2$, proving \eqref{eq:S.6.10}. In particular $\|J'\|_2<2^{24200001}$ at $q_*$.
+
+For the inverse of the augmented system, let $A_v=\|v\|_2$ and $R_1=\sum_{\lambda\ne i\omega_*}\Pi_\lambda/(i\omega_*-\lambda)$. Then $\|R_1\|_2\le6P_0$, $R_1v=0$, and $\|\ell\|_2\le P_0/A_v$ since $\Pi_{i\omega_*}=v\ell$. With $d=\ell\widehat y_1$, \eqref{eq:S.6.8} gives $\mu=-\operatorname{Re}d/\operatorname{Re}\lambda'_H$ and $\nu=\operatorname{Im}d+\mu\operatorname{Im}\lambda'_H$, with $|\lambda'_H|\le P_0\|J'\|_2$. As $|\operatorname{Re}\lambda'_H|>1$, we have $|\mu|\le P_0|\widehat y_1|_2/A_v$. Applying the reduced resolvent and imposing the normalisation on the $a$-component gives
+\[
+ \widehat h_1=(I-ve_a^\top)R_1(\widehat y_1+J'v\,\mu).
+\]
+Here $e_a^\top$ extracts the $a$-coordinate. Thus $|\widehat h_1|_2\le (1+A_v)6P_0(1+P_0\|J'\|_2)|\widehat y_1|_2$. Applying Parseval's identity to the conjugate pair and all remaining modes gives
+\[
+ \|D_0^{-1}\|\le 100(1+A_v)P_0^2(1+\|J'\|_2).
+\]
+Using \eqref{eq:S.5.2}, this is bounded by
+\begin{equation*} P_0^2\,2^{3000000}(1+2^{21200000})\,2^{400000} <2^{60800001}. \tag{S.6.12}\label{eq:S.6.12} \end{equation*}
+This proves \eqref{eq:S.6.4}.
+
+For the nonlinear estimates, let $W=\psi+h$. The Cauchy--Schwarz inequality for the Fourier series gives $\|h\|_{L^\infty(\ell^2)}\le\|h\|_{H^1}$ since $\sum_k(1+k^2)^{-1}<2\pi$. Hence $\|W\|_{L^\infty(\ell^2)}<2^{30002}$ by \eqref{eq:S.5.2}. For $0\le s\le1$, the argument $\phi=(q,z(q)+s\varepsilon W)$ in \eqref{eq:S.6.3} lies in \eqref{eq:S.4.6}, since $|\varepsilon|\,2^{30002}<2^{-24}$ on $\mathcal B_H$. For unit directions in the product space of $(\mathbf u,\varepsilon)$, \eqref{eq:S.6.10} gives the pointwise bounds $|D\phi|_2<2^{21200002}$ and $|D^2\phi|_2<2^{64000001}$. Each second derivative of the integrand $D_zG^{\rm wt}(\phi)W$ is bounded by
+\[
+ D\bigl[(2^{42400004}+2^{64000001})2^{30002}+2\cdot2^{21200002}\bigr].
+\]
+The $L^2$ norm is at most $\sqrt{2\pi}$ times this pointwise bound. The mixed derivatives of $(\omega_*+\nu)W'$ contribute at most $2$, because $\|\delta h'\|_{L^2}\le\|\delta h\|_{H^1}$. These estimates bound the sum of the two second-derivative norms in \eqref{eq:S.6.5} by $2^{67100000}$. The first derivative with respect to $\varepsilon$ has norm at most $\sqrt{2\pi}D\,2^{60004}$, proving \eqref{eq:S.6.5}.
+
+For $\mathcal T(\mathbf u)=\mathbf u-D_0^{-1}\mathcal H(\mathbf u;\varepsilon_0)$, the image of the origin has norm at most $M_HB_H\varepsilon_0=R_0/2$, while \begin{equation*} M_HL_H(2M_HB_H+1)\varepsilon_0 <2^{-219999998}<1/4. \tag{S.6.14}\label{eq:S.6.14} \end{equation*} Since $R_0<2^{-350000000}$, every segment used in the mean-value estimates lies in $\mathcal B_H$. Thus $\mathcal T$ maps the closed $R_0$-ball into itself and is a strict contraction there. Its unique fixed point satisfies \eqref{eq:S.6.7}. \end{proof}
+
+Define \begin{equation*} \begin{aligned} q_{\rm per}&=q_*+\mu_0,\qquad \Omega_0=\omega_*+\nu_0,\\ \Gamma_0(\theta)&=z_*^{\rm wt}(q_{\rm per}) +\varepsilon_0\{\psi(\theta)+h_0(\theta)\}. \end{aligned} \tag{S.6.15}\label{eq:S.6.15} \end{equation*} Then \begin{equation*} \Omega_0\Gamma_0'=G^{\rm wt}_{q_{\rm per}}(\Gamma_0), \qquad \operatorname{Re}(\widehat{\Gamma_0}_1)_a=\varepsilon_0,\quad \operatorname{Im}(\widehat{\Gamma_0}_1)_a=0. \end{equation*} Hence $\Gamma_0$ is nonconstant. Its distance from the critical equilibrium is less than $2^{-330000000}$, so it lies in the state box of \eqref{eq:S.4.6}. Reconstruction gives positive weights for each admissible $t>0$. The parameter displacement satisfies \begin{equation*} |\mu_0|\le R_0<2^{-41}, \end{equation*} while Lemma~\ref{lem:hopf-point} places $q_*$ more than $2^{-41}$ from both endpoints of $Q_H$. Hence $q_{\rm per}\in Q_H$. The ball of radius $R_0$ and the conditions in \eqref{eq:S.6.6}--\eqref{eq:S.6.7} uniquely determine the periodic orbit and fix the parameter, frequency, and phase.
+
+\section{Shadowing by an orbit of the exact map}\label{sec:exact-orbit}
+
+Fix the parameter \(q_{\rm per}\) and periodic solution \(\Gamma_0\) selected in \eqref{eq:S.6.15}. At scale \(t=1/n\), equation~\eqref{eq:S.4.7} advances the state by \(n^{-1}G^{\rm wt}_{q_{\rm per}}\) up to an error of order \(n^{-2}\). We seek an exact orbit that follows the periodic solution at the accumulated times \(\sum_{k=N}^{n-1}1/k\).
+
+Let \begin{equation*} \gamma_0(\tau)=\Gamma_0(\Omega_0\tau),\qquad T_{\rm per}=\frac{2\pi}{\Omega_0}. \end{equation*} Then $\dot\gamma_0=G^{\rm wt}_{q_{\rm per}}(\gamma_0)$ and $3/2<T_{\rm per}<2$.
+
+Let $t_n=1/n$. Since $t_{n+1}=t_n/(1+t_n)$, the scaling law \eqref{eq:S.4.5} turns iteration of the fixed map $T_4^2$ into the nonautonomous coordinate recurrence \begin{equation*} z_{n+1}=\widehat F_{q_{\rm per}}(1/n,z_n). \tag{S.7.1a}\label{eq:S.7.1a} \end{equation*}
+
+\begin{lemma}[Quantitative nonhyperbolic shadowing]\label{lem:shadowing}
+There is a solution of \eqref{eq:S.7.1a} for all $n\ge N$. At the times \begin{equation*} \tau_n=\sum_{k=N}^{n-1}\frac{1}{k}, \tag{S.7.2}\label{eq:S.7.2} \end{equation*} this solution satisfies \begin{equation*} z_n-\gamma_0(\tau_n)\longrightarrow0. \tag{S.7.3}\label{eq:S.7.3} \end{equation*} In the Floquet coordinates $x$ defined in the proof, this orbit is the unique one in the closed ball $$ \sup_{n\ge N}n^{1/2}|x_n|\le1 $$ that satisfies the initial condition $\Pi_{\rm st}x_N=0$ and the boundary condition at infinity in \eqref{eq:S.7.13}. Every reconstructed weight is positive. \end{lemma}
+
+\begin{proof}
+The variational equation along $\gamma_0$ has coefficient matrix $\mathsf A(\tau)=DG_{q_{\rm per}}^{\rm wt}(\gamma_0(\tau))$. Its distance from $J_*^{\rm wt}$ is less than \begin{equation*} \epsilon_{\rm var}=2^{-300000000}. \end{equation*}
+Let $\mathsf X$ be the fundamental matrix with $\mathsf X(0)=I$. The spectral decomposition of $J_*^{\rm wt}$ gives
+\[
+ \sup_{|\tau|\le2}\|e^{\tau J_*^{\rm wt}}\|\le 7e^4P_0=:C_{\rm exp}<2^{18100009}.
+\]
+On $[0,T_{\rm per}]$, variation of constants bounds each of $\|\mathsf X\|$ and $\|\mathsf X^{-1}\|$ by $C_{\rm exp}/(1-2C_{\rm exp}\epsilon_{\rm var})$. Here $2C_{\rm exp}\epsilon_{\rm var}<1/8$, so their sum is below $2^{18100010}$. Substitution in the variation-of-constants formula at $T_{\rm per}<2$ gives
+\begin{equation*} \|\mathsf X(T_{\rm per})-e^{T_{\rm per}J_*^{\rm wt}}\| <4(2^{18100009})^2\epsilon_{\rm var} <2^{-263799978}. \tag{S.7.4c}\label{eq:S.7.4c} \end{equation*} Take positively oriented circles $\mathscr C_-,\mathscr C_0,\mathscr C_1,\mathscr C_2$ about $e^{-T_{\rm per}},1,e^{T_{\rm per}},e^{2T_{\rm per}}$, respectively. The first has radius $1/64$ and the other three have radius $1/16$. They are disjoint and contained in the open right half-plane. By the frequency bound, the comparison matrix $e^{T_{\rm per}J_*^{\rm wt}}$ has eigenvalues of total algebraic multiplicities $$ 1,\quad2,\quad3,\quad1 $$ inside these four contours. They correspond, respectively, to the exponents $-1$, $\pm i\omega_*$, $1$ together with $1\pm i\omega_*$, and $2$. On the stable circle, the spectral decomposition bounds the resolvent of the comparison matrix by $7P_0/(1/64)<2^{18100009}$. The same bound holds on the other three circles after allowing for the change in frequency. By \eqref{eq:S.7.4c}, the product of this resolvent and the perturbation of the monodromy matrix has norm less than $2^{-245000000}$. The Riesz projections therefore have the same ranks for both matrices. Their ranks sum to seven, so the monodromy matrix has no spectrum outside the four disks.
+
+The union of the four disks avoids the closed negative real axis. The real monodromy matrix $\mathsf X(T_{\rm per})$ therefore has a real principal logarithm \cite[Theorem~1.31]{Higham2008}. Define \begin{equation*} B_{\rm Fl}=T_{\rm per}^{-1}\operatorname{Log}\mathsf X(T_{\rm per}),\qquad \mathsf P(\tau)=\mathsf X(\tau)e^{-\tau B_{\rm Fl}}. \end{equation*} Both $B_{\rm Fl}$ and $\mathsf P$ are real, and $\mathsf P(\tau+T_{\rm per})=\mathsf P(\tau)$. Dunford's formula on the same contours gives \begin{equation*} \|B_{\rm Fl}\|<2^{18200000}. \end{equation*} The same contours give $\|e^{\pm\tau B_{\rm Fl}}\|<2^{18200010}$ on one period. Together with the bounds for $\mathsf X$ and $\mathsf X^{-1}$, this shows that $\mathsf P$ and $\mathsf P^{-1}$ have norms below $2^{36300021}$. The identities \begin{equation*} \mathsf P'=\mathsf A\mathsf P-\mathsf PB_{\rm Fl},\qquad \mathsf P''=\mathsf A'\mathsf P+\mathsf A\mathsf P'-\mathsf P'B_{\rm Fl} \end{equation*} give the bounds $2^{54500030}$ and $2^{72700050}$ for the norms of the first and second derivatives, respectively. For $\mathsf P^{-1}$ the same bounds follow from $(\mathsf P^{-1})'=B_{\rm Fl}\mathsf P^{-1}-\mathsf P^{-1}\mathsf A$. We have the real Floquet representation \begin{equation*} \mathsf X(\tau)=\mathsf P(\tau)e^{\tau B_{\rm Fl}} \end{equation*} and \begin{equation*} \|\mathsf P\|+\|\mathsf P^{-1}\|+\|\mathsf P'\|+\|\mathsf P''\| <K_{\rm Fl}=2^{80000000}. \end{equation*}
+
+Let $\Pi_{\rm st}$ be the Riesz projection of $B_{\rm Fl}$ corresponding to $\mathscr C_-$ under the logarithm, and define $\Pi_{\rm cu}=I-\Pi_{\rm st}$. For $3/2<T_{\rm per}<2$, the stable contour satisfies
+\begin{equation*}
+|z|\le e^{-T_{\rm per}}+1/64<e^{-7T_{\rm per}/8},
+\end{equation*}
+whereas the complementary contours satisfy $|z|\ge15/16>e^{-T_{\rm per}/8}$. The Neumann series bounds the norm of the perturbed resolvent by $2^{18100010}$. Dunford's formula applied to $z^{\tau/T_{\rm per}}$ therefore gives forward decay at rate $7/8$ on the stable subspace and backward growth at rate at most $1/8$ on the complementary subspace. Multiplying the resolvent bound by the contour radii gives prefactors at most $2^{18100004}$ and $3\cdot2^{18100006}$, respectively, both below $2^{20000000}$. For $j\ge N$, let $\mathsf A_j=I+B_{\rm Fl}/j$. The associated evolution operators are \begin{equation*} \begin{aligned} \Phi_{\rm st}(n,k+1)&=\mathsf A_{n-1}\cdots \mathsf A_{k+1}\Pi_{\rm st}, &&N\le k<n,\\ \Phi_{\rm cu}(n,k+1)&=\mathsf A_n^{-1}\cdots \mathsf A_k^{-1}\Pi_{\rm cu}, &&k\ge n. \end{aligned} \end{equation*} An empty stable product is the identity on $\Pi_{\rm st}$. For $j\ge N$, $\|B_{\rm Fl}\|/j<1/2$, every $\mathsf A_j$ is invertible, and all these factors commute. The matrix-logarithm series gives, for any forward product, \begin{equation*} \begin{aligned} \prod_{j=m}^{n-1}(I+B_{\rm Fl}/j) &=\exp\left\{B_{\rm Fl}\sum_{j=m}^{n-1}j^{-1}+\mathsf R_{n,m}\right\},\\ \|\mathsf R_{n,m}\| &\le2\|B_{\rm Fl}\|^2\sum_{j=m}^\infty j^{-2}<1. \end{aligned} \end{equation*} The error $\mathsf R_{n,m}$ is a convergent power series in $B_{\rm Fl}$, so it commutes with $B_{\rm Fl}$ and both projections, and $\|\exp(\pm\mathsf R_{n,m})\|<e$. For the stable product the elapsed time $\sum_{j=k+1}^{n-1}1/j$ is at least $\log(n/(k+1))$. For the inverse complementary product, $\sum_{j=n}^k1/j$ is at most $\log((k+1)/n)+1/n$. Applying the contour bounds just proved gives the respective powers $7/8$ and $1/8$ with prefactor at most $2^{20000000}e^{1+1/(8N)}$. Using the weaker exponents $3/4$ and $1/4$ gives \begin{equation*} \begin{aligned} \|\Phi_{\rm st}(n,k+1)\| &\le K_{\rm prod}\left(\frac{k+1}{n}\right)^{3/4}, &&N\le k<n,\\ \|\Phi_{\rm cu}(n,k+1)\| &\le K_{\rm prod}\left(\frac{k+1}{n}\right)^{1/4}, &&k\ge n,\\ K_{\rm prod}&=2^{100000000}. \end{aligned} \tag{S.7.7}\label{eq:S.7.7} \end{equation*}
+
+To derive the nonlinear recurrence, define \begin{equation*} \bar z_n=\gamma_0(\tau_n),\qquad z_n=\bar z_n+\mathsf P(\tau_n)x_n. \end{equation*} Taylor's integral formula gives \begin{equation*} G_{q_{\rm per}}^{\rm wt}(\bar z_n+e)-G_{q_{\rm per}}^{\rm wt}(\bar z_n)=\mathsf A(\tau_n)e+\mathcal Q_n(e), \end{equation*} where, with $D_{\rm quad}=2^{3000000}$, \begin{equation*} |\mathcal Q_n(e)|\le D_{\rm quad}|e|^2,\qquad |\mathcal Q_n(e)-\mathcal Q_n(f)| \le D_{\rm quad}(|e|+|f|)|e-f|. \end{equation*} Apply \eqref{eq:S.4.7} at $t=t_n$, expand $\gamma_0(\tau_n+t_n)$ and $\mathsf P(\tau_n+t_n)$ through second order, and use $\mathsf P'=\mathsf A\mathsf P-\mathsf PB_{\rm Fl}$. The linear part through first order in $t_n$ is $I+t_nB_{\rm Fl}$. With $\mathsf P_n=\mathsf P(\tau_n)$, the nonlinear term is $t_n\mathcal N_n(x)$ with $\mathcal N_n(x)=\mathsf P_{n+1}^{-1}\mathcal Q_n(\mathsf P_nx)$, which vanishes to second order in $x$. All other terms and their first state derivatives are $O(t_n^2)$. The error in Floquet coordinates satisfies \begin{equation*} x_{n+1}=(I+B_{\rm Fl}/n)x_n+n^{-1}\mathcal N_n(x_n) +n^{-2}\mathcal R_n(x_n), \tag{S.7.8}\label{eq:S.7.8} \end{equation*} on the ball of radius \begin{equation*} \delta_x=2^{-81000000}, \end{equation*} where \begin{equation*} \begin{aligned} |\mathcal N_n(x)|&\le L_{\rm nl}|x|^2,& |\mathcal N_n(x)-\mathcal N_n(y)| &\le L_{\rm nl}(|x|+|y|)|x-y|,\\ |\mathcal R_n(x)|&\le R_{\rm rem},& |\mathcal R_n(x)-\mathcal R_n(y)|&\le R_{\rm rem}|x-y|, \end{aligned} \tag{S.7.10}\label{eq:S.7.10} \end{equation*} with \begin{equation*} L_{\rm nl}=2^{250000000},\qquad R_{\rm rem}=2^{410000000}. \end{equation*} The expression for $\mathcal N_n$ contains one factor of $\mathsf P_{n+1}^{-1}$ and two factors of $\mathsf P_n$ in its quadratic bound. Thus \begin{equation*} 2^{20}K_{\rm Fl}^3D_{\rm quad}<2^{250000000}=L_{\rm nl}. \end{equation*} The remainder in the exact map and the second-order terms from the time and Floquet expansions contain at most one factor of $\mathsf P_{n+1}^{-1}$ and four factors among $\mathsf P,\mathsf P',\mathsf P''$, so \begin{equation*} 2^{20}K_{\rm Fl}^5D_{\rm quad}<2^{410000000}=R_{\rm rem}. \end{equation*} These estimates hold for both the values and first state derivatives and prove \eqref{eq:S.7.10}.
+
+On the closed ball \begin{equation*} \sup_{n\ge N}n^{1/2}|x_n|\le1, \tag{S.7.12}\label{eq:S.7.12} \end{equation*} define \begin{equation*} \begin{aligned} (\mathcal Lx)_n^{\rm st} &=\sum_{k=N}^{n-1}\Phi_{\rm st}(n,k+1)f_k(x_k),\\ (\mathcal Lx)_n^{\rm cu} &=-\sum_{k=n}^\infty\Phi_{\rm cu}(n,k+1)f_k(x_k), \end{aligned} \tag{S.7.13}\label{eq:S.7.13} \end{equation*} where $f_k=k^{-1}\mathcal N_k+k^{-2}\mathcal R_k$. The backward sum includes the neutral and unstable directions and any weakly stable directions outside the chosen stable bundle. Integral comparison in \eqref{eq:S.7.7}, with exponents $3/4$ and $1/4$, gives the common convolution constant $44K_{\rm prod}/3$. For the contraction it suffices to check the four inequalities \begin{equation*} \begin{aligned} M&>\delta_x^{-1},\\ M&>\frac{44K_{\rm prod}}{3}(L_{\rm nl}+R_{\rm rem}),\\ M&>\frac{352K_{\rm prod}}{3}L_{\rm nl},\\ M^2&>\frac{176K_{\rm prod}}{3}R_{\rm rem}. \end{aligned} \tag{S.7.14}\label{eq:S.7.14} \end{equation*} For the choices of $M,N$ in \eqref{eq:S.1.1}, the base-two logarithms of the right-hand sides are bounded above by \begin{equation*} 81000000,\quad510000005,\quad350000009,\quad510000008, \tag{S.7.15}\label{eq:S.7.15} \end{equation*} whereas on the left the corresponding logarithm is \(6\cdot10^8\) in each of the first three inequalities and \(12\cdot10^8\) in the fourth. Hence \eqref{eq:S.7.13} is a contraction of \eqref{eq:S.7.12} into itself. For $$ \|x\|_*=\sup_{n\ge N}n^{1/2}|x_n|, \qquad C_{\rm conv}=44K_{\rm prod}/3, $$ one has \begin{equation*} \|\mathcal Lx\|_* \le\frac{C_{\rm conv}(L_{\rm nl}+R_{\rm rem})}{M}<1, \end{equation*} and \begin{equation*} \|\mathcal Lx-\mathcal Ly\|_* \le\left( \frac{2C_{\rm conv}L_{\rm nl}}{M} +\frac{C_{\rm conv}R_{\rm rem}}{M^2} \right)\|x-y\|_* <\frac12\|x-y\|_*. \tag{S.7.15b}\label{eq:S.7.15b} \end{equation*} The last two inequalities in \eqref{eq:S.7.14} make each contribution to the Lipschitz constant in \eqref{eq:S.7.15b} less than $1/4$. The unique fixed point solves \eqref{eq:S.7.8} and satisfies $|x_n|\le n^{-1/2}$, which gives \eqref{eq:S.7.3}.
+
+The stable sum in \eqref{eq:S.7.13} is empty at $n=N$, so $\Pi_{\rm st}x_N=0$. Conversely, any solution of \eqref{eq:S.7.8} in the ball \eqref{eq:S.7.12} with this initial condition satisfies the first sum in \eqref{eq:S.7.13} by variation of constants. Iterating its complementary component backwards from an index $m$ leaves a boundary term bounded by $C(m/n)^{1/4}m^{-1/2}$, which tends to zero. It therefore satisfies the complementary sum in \eqref{eq:S.7.13}, hence is the same fixed point. This proves local uniqueness.
+
+The inequality $1/N<2^{-2000000}$ ensures that the time scale satisfies \eqref{eq:S.4.6}. The error bound $K_{\rm Fl}/\sqrt N<2^{-100}$ keeps the weights positive. The corresponding state in weight coordinates is, by definition, \begin{equation*} z_n=\gamma_0(\tau_n)+\mathsf P(\tau_n)x_n, \tag{S.7.16}\label{eq:S.7.16} \end{equation*} where the periodic Floquet factor is evaluated modulo $T_{\rm per}$. \end{proof}
+
+\section{Accumulation along the periodic orbit}\label{sec:accumulation}
+
+The set of subsequential limits of each of the six core weights at even restarts is a nondegenerate closed interval. To determine these intervals, we first consider the times $\tau_n$ modulo the period.
+
+The sequence $\tau_n$ is increasing, unbounded, and $\tau_{n+1}-\tau_n=1/n\to0$. Given any phase $\theta\pmod {T_{\rm per}}$, let $n_j$ be the first index with $\tau_{n_j}\ge jT_{\rm per}+\theta$. The difference $\tau_{n_j}-(jT_{\rm per}+\theta)$ is at most $1/(n_j-1)$, which tends to zero. Hence $\tau_n\bmod T_{\rm per}$ has every phase as an accumulation point.
+
+Let $I$ be the range of the $a$-coordinate of $\Gamma_0$. This coordinate is continuous and periodic, and its first Fourier coefficient is $\varepsilon_0\ne0$. Hence $I$ is a nondegenerate closed interval. Every phase is approached by a subsequence of the times $\tau_n$, so \eqref{eq:S.7.3} gives every point of $I$ as a subsequential limit of $a_n$. Conversely, the distance from $a_n$ to $I$ tends to zero.
+
+The weights at the $P$-phase of the limiting two-cycle are \begin{equation*} w_i^P(a)=\frac{( \xi_i-a)Q_{q_{\rm per}}(\xi_i)}{\Delta'(\xi_i)}. \end{equation*} Each $w_i^P$ is affine with nonzero slope, so $a\mapsto(w_1^P(a),\ldots,w_6^P(a))$ is injective. In the original coordinates the weight vector is $\widetilde W_n=\chi_{q_{\rm per}}^{-1}(a_n,n^{-1}V_n,n^{-2}\mathcal E_n)$. By \eqref{eq:S.4.5}, uniformly along the orbit, \begin{equation*} \widetilde W_{n,i}=w_i^P(a_n)+O(n^{-1}),\qquad1\le i\le6. \end{equation*} Thus the set of subsequential limits of $\widetilde W_{n,i}$ is precisely $w_i^P(I)$ for each $1\le i\le6$. Each of these intervals has positive length. In particular, the vector sequence $(\widetilde W_n)$ has at least two distinct accumulation points.
+
+
+By \eqref{eq:S.3.5} and the prescribed first harmonic of $a$, the first cosine coefficient of the $i$th limiting weight at $q=q_{\rm per}$ is $2\varepsilon_0\partial_a w_i^P$. The first and fifth coefficients have opposite signs, since $\partial_aw_i^P=-w_i^P/(\xi_i-a)$. The companion paper plots their leading oscillations using the slopes at $q=q_*$.
+
+\section{Reconstruction of the SPD counterexample}\label{sec:reconstruction}
+
+We now realise the weights from the preceding section as the residual weights of a single SPD system.
+
+Fix $q_{\rm per}$ as in \eqref{eq:S.6.15}. The rational isolating intervals specify the six roots $\xi_1<\cdots<\xi_6$ of $PQ_{q_{\rm per}}-C$ used here. Following the ordering in Section~\ref{sec:spectral-map}, take $\xi_7=h_-$ and $\xi_8=h_+$, the second and seventh roots of $PQ_{q_{\rm per}}+C$.
+
+Define \begin{equation*} \lambda_i=\xi_i+5,\qquad A=\operatorname{diag}(\lambda_1,\ldots,\lambda_8). \tag{S.9.1}\label{eq:S.9.1} \end{equation*} The isolating intervals give $1<\lambda_i<10$, so $A$ is real symmetric positive definite.
+
+Let $z_N$ be the initial state of the shadowing orbit in rescaled weight coordinates from \eqref{eq:S.7.16}. Define $$ \Psi_{q,n}(a,V,\mathcal E) :=\chi_q^{-1}\bigl(a,n^{-1}V,n^{-2}\mathcal E\bigr). $$ This map recovers the weights at $t=1/n$. By \eqref{eq:S.4.5} and \eqref{eq:S.4.25}, $$ \Psi_{q,n+1}\!\left(\widehat F_q(1/n,z)\right) =T_4^2\Psi_{q,n}(z). $$ Take \begin{equation*} W_0=\Psi_{q_{\rm per},N}(z_N). \end{equation*} For $z_N=(a_N,V_N,\mathcal E_N)$, \eqref{eq:S.4.5} gives \begin{equation*} \zeta=N^{-1}V_N,\qquad E_g=N^{-2}\mathcal E_{g,N}, \end{equation*} and the affine formulas \eqref{eq:S.4.2} give the six core weights. Lemma~\ref{lem:shadowing} proves $W_{0,i}>0$ and $\sum_iW_{0,i}=1$.
+
+Choose \begin{equation*} x_0=0,\qquad b=(\sqrt{W_{0,1}},\ldots,\sqrt{W_{0,8}})^T, \tag{S.9.4}\label{eq:S.9.4} \end{equation*} using the positive square roots. Equations \eqref{eq:S.3.1}--\eqref{eq:S.3.3a}, \eqref{eq:S.6.3}, \eqref{eq:S.6.6}--\eqref{eq:S.6.7}, \eqref{eq:S.7.12}--\eqref{eq:S.7.13}, and \eqref{eq:S.9.1}--\eqref{eq:S.9.4} uniquely specify $A,b,x_0$. Polynomial root isolation determines the algebraic parameter $q_*$ and its nodes. Root isolation and the contraction estimates then give $\mu_0$, $q_{\rm per}$ and its nodes, the periodic orbit and the discrete orbit shadowing it, and the entries of $W_0$ and their square roots, all to arbitrary precision.
+
+For every $j\ge0$, let $W_j=\Psi_{q_{\rm per},N+j}(z_{N+j})$. The coordinate change gives \begin{equation*} T_4^2W_j=W_{j+1}. \tag{S.9.5}\label{eq:S.9.5} \end{equation*} The spectral weights are $W_j$ at restart $2j$ and $T_4W_j$ at restart $2j+1$. Only the rescaling depends on $N+j$. The eight eigenvalues are fixed once $q_{\rm per}$ is chosen.
+
+The bounds in Section~\ref{sec:weight-coordinates} keep every weight positive and both residual polynomials nonzero at every node. Hence the residuals at even and odd restarts all have grade eight, and CG with $s=4$ never terminates.
+
+If $y_{2j}$ converged, each squared component $W_{j,i}=\langle y_{2j},\mathbf e_i\rangle^2$ would converge. For each of the six core indices, however, the subsequential limits form the nondegenerate interval found in Section~\ref{sec:accumulation}. This proves Proposition~\ref{prop:restart-length-four}.
+
+
+\begingroup
+\newcommand{\forsytherepo}{https://github.com/MColbrook/forsythe-restarted-cg}
+\newcommand{\forsythetree}{\forsytherepo/tree/main}
+\newcommand{\forsytheblob}{\forsytherepo/blob/main}
+\newcommand{\certificatefile}[1]{\href{\forsytheblob/computer-assisted-proof/#1}{\mbox{\nolinkurl{#1}}}}
+\section{Verification of the numerical bounds}\label{supp:verification}
+The \href{\forsythetree/computer-assisted-proof/evidence/launch}{verification programs} use Sturm counts and rational interval arithmetic to prove the bounds in Lemma~\ref{lem:hopf-point}, enclose \(J_{\rm lift}\) and the Hopf eigenvector, and check the inequalities in the two contraction arguments. The file \certificatefile{CERTIFICATE_LEDGER.md} identifies the program for each estimate.
+
+To enclose a column of $J_{\rm lift}$, let $R_p$ be the remainder of $SHQ_qp$ on division by $P$, where $S=t-a$ and $p=t^j$, $0\le j\le3$. At fixed $a$, evaluation of the first variation of \eqref{eq:S.3.14} at $t=a$ gives $C\,\delta a^+=\Delta(a)\delta U$. Multiplication by $H$ and reduction modulo $P$ then give
+\[
+ R_p=SH\,\delta C-CS\,\delta H-\{C+\Delta(a)H\}\delta U .
+\]
+Here we used $\Delta H=PQ_q-C$. The coefficient of $t^3$ gives $\delta C$, and evaluation at $t=a$ gives $\delta U=-R_p(a)/(P(a)Q_q(a))$. The coefficients of $t^2$ and $t$ give $\delta H_1$ and $\delta H_0$.
+
+For the coupling matrix $\mathsf T$, the programs evaluate both $d_h[V_g]$ and the formula \eqref{eq:S.3.10a} obtained by polynomial division. For each entry they check that the two enclosures overlap and verify its sign. The row index $h$ specifies the growth rate and the column index $g$ the perturbed mass, both in the order \(h_-,h_+\).
+
+To reproduce the numerical bounds and the symbolic checks for larger restart lengths, install the packages listed in \certificatefile{requirements-verification.txt} and run the following command from \href{\forsytherepo}{\mbox{\nolinkurl{forsythe-restarted-cg/}}}.
+\begin{verbatim}
+bash computer-assisted-proof/verify.sh
+\end{verbatim}
+See \certificatefile{VERIFICATION_ENVIRONMENT.md} for software versions and \certificatefile{verification-transcript.txt} for the output.
+\endgroup
+\begingroup
+\section{Phase drift for a rotation}\label{sec:phase-drift}
+\hypertarget{phase-drift-for-a-rotation}{}
+
+In Theorem~1.3 of the companion paper, the step sizes are $1/n$ and
+the phase is prescribed. For other step sizes, the second-order local errors can accumulate. Consider the rotation
+$\Phi_t(\theta)=\theta+t \pmod{2\pi}$ and take
+\[
+ a_n=n^{-q},\qquad 0<q\le\tfrac12,\qquad F_n=\Phi_{a_n+a_n^2}.
+\]
+In a local angular coordinate, $F_n$ differs from the Euler step of
+size $a_n$ by $a_n^2$, and the two maps have the same derivative.
+After steps $N,\ldots,n-1$, the rotation has advanced by an extra
+angle $\sum_{k=N}^{n-1}a_k^2$ relative to the predicted angle
+$\sum_{k=N}^{n-1}a_k$. This phase error tends to infinity with
+increments tending to zero. Its subsequential limits modulo $2\pi$
+therefore fill the circle.
+
+\section{Residual-dependent weights in GMRES}\label{sec:gmres-weights}
+\hypertarget{residual-dependent-weights}{}
+
+
+In weighted GMRES, the residual at the start of a cycle can determine
+the inner product for that cycle \cite{Essai1998,EmbreeMorganNguyen2017}. Let the restart length be $s\ge1$ and let
+the real diagonal matrix have order $s+1$ and distinct nonzero eigenvalues
+$\lambda_1,\ldots,\lambda_{s+1}$. Suppose that every component of the initial residual is
+nonzero. Choose the diagonal weights $|r_{k,i}|^\alpha$ at the
+beginning of cycle $k$, where $\alpha\ge0$. The weights in this
+example have no lower cutoff. Let $L_i$ be the value at zero of the
+$i$th Lagrange basis polynomial on these eigenvalues. The squared norm to
+be minimised is $\sum_i|r_{k,i}|^{2+\alpha}|p(\lambda_i)|^2$,
+subject to $\sum_iL_i p(\lambda_i)=1$. Cauchy--Schwarz gives
+\[
+ p(\lambda_i)=
+ \frac{L_i|r_{k,i}|^{-(2+\alpha)}}{\sum_jL_j^2|r_{k,j}|^{-(2+\alpha)}} .
+\]
+In particular, every residual component stays nonzero. Let
+$u_{k,i}=\log|r_{k,i}|-\log|L_i|/(2+\alpha)$. Then
+\[
+ u_{k+1,i}-u_{k+1,j}
+ =-(1+\alpha)(u_{k,i}-u_{k,j}).
+\]
+The sign of $p(\lambda_i)$ is the sign of $L_i$ at every restart. For $\alpha=0$ the directions
+repeat after two restarts \cite[Theorem~2]{BakerJessupManteuffel2005}.
+For $\alpha>0$ the even limiting direction is supported on the
+indices maximising $u_{0,i}$ and the odd one on those minimising it.
+On each of these two index sets the limiting component magnitudes
+are proportional to
+$|L_i|^{1/(2+\alpha)}$. The phase of a surviving component is
+$r_{0,i}/|r_{0,i}|$ at even restarts and
+$\operatorname{sgn}(L_i)r_{0,i}/|r_{0,i}|$ at odd restarts. If $\alpha>0$ and the $u_{0,i}$ are not all equal, then
+$m_k/\|r_k\|_\infty\to0$, where $m_k=\min_i|r_{k,i}|$. The
+denominator in the formula for $p$ is at least
+$(\min_j |L_j|^2)m_k^{-(2+\alpha)}$, whence
+$\|r_{k+1}\|_\infty\le C m_k$. Consequently
+$\|r_{k+1}\|_2/\|r_k\|_2\to0$. If a positive lower cutoff is
+imposed on the relative weights, the recurrence holds only while
+the diagonal weights remain proportional to $|r_{k,i}|^\alpha$.
+\endgroup
+
+\bibliographystyle{amsalpha}
+\bibliography{forsythe}
+\end{document}

@@ -1,0 +1,14 @@
+module
+
+public import RestartedCG.QuarticExampleLocalLeadingIdentityFromChart
+public import RestartedCG.QuarticExampleActualChartAtZero
+
+@[expose] public section
+
+
+namespace ForsytheCG
+
+theorem prescribedLocalLeadingWeightIdentity : PrescribedLocalLeadingWeightIdentity :=
+  prescribedLocalLeadingWeightIdentityFromChart prescribedActualChartAtZero
+
+end ForsytheCG

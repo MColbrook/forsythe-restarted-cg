@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: v0.4
+
+project:
+  name: "Restarted Krylov Methods and Discrete Dynamics in Lean: A Complete Resolution of Forsythe’s Conjecture"
+  description: >-
+    The proofs classify restarted CG on Hermitian positive definite systems
+    and GMRES and MINRES on nonsingular Hermitian systems by restart length,
+    initial grade and dimension. Real diagonal matrices give counterexamples
+    in every admissible dimension. Other results give logarithmic-time
+    shadowing with prescribed phase for finite-dimensional real dynamics
+    and the residual phase law over two restarts for normal operators.
+  authors:
+    - Matthew J. Colbrook
+    - George Stepaniants
+    - Alex Townsend
+  responsible_maintainers:
+    - Matthew J. Colbrook
+  license: Apache-2.0
+
+sources:
+  - title: "A Complete Resolution of Forsythe's Conjecture: Consequences for Restarted Krylov Methods and Discrete Dynamics"
+    authors: [Matthew J. Colbrook, George Stepaniants, Alex Townsend]
+    type: paper
+    relationship: formalizes
+  - title: "Quantitative Supplement to A Complete Resolution of Forsythe's Conjecture: Consequences for Restarted Krylov Methods and Discrete Dynamics"
+    authors: [Matthew J. Colbrook, George Stepaniants, Alex Townsend]
+    type: paper
+    relationship: formalizes
+    note: "The supplement source and PDF accompany the certificate in this repository."
+
+related_formalizations:
+  - id: https://github.com/sgstepaniants/Forsythe/tree/8d1b0c0545a77b40245e84705aa7d273e6c81e62/lean-proof
+    relationship: builds-on
+    note: >-
+      The positive definite CG proof and the exact quartic Hopf certificate
+      use the authors’ Forsythe formalization. NOTICE identifies the source files.
+
+classification:
+  arxiv: [math.NA, math.DS]
+  msc2020: ["65F10", "42C05", "37M20"]
+
+automation:
+  methods:
+    - method: agent
+      models: [GPT-5.6, GPT-6]
+      framework: Codex
+      tool_setup: >-
+        The authors used these models to develop Lean proofs, including
+        proofs of the numerical bounds by exact arithmetic.
+
+status:
+  scope: >-
+    The principal theorems classify restarted Krylov methods on Hermitian
+    matrices, give the residual phases for normal matrices, and prove
+    logarithmic-time shadowing with prescribed phase. The counterexamples
+    include intervals of limiting spectral weights, the eight-dimensional
+    positive definite example and its Chebyshev lifts.
+  main_results:
+    - declaration: ForsythePalomar.classification
+    - declaration: ForsythePalomar.restartFourAndChebyshevLifts
+    - declaration: ForsythePalomar.restartedCGClassification
+    - declaration: ForsythePalomar.leastDimensionClassification
+    - declaration: ForsythePalomar.prescribedPhaseShadowing
+    - declaration: ForsythePalomar.nonconstantObservableInterval
+    - declaration: ForsythePalomar.normalResidualPhases
+    - declaration: ForsythePalomar.coreWeightIntervals
+
+fidelity:
+  divergences: >-
+    The matrix iterations are defined by exact Krylov minimisation.
+    The quantitative supplement is formalised through named statements
+    for the return map, the periodic orbit and the shadowing construction.
+    SCOPE.md gives the hypotheses and extent of these supporting results.
+    The numerical illustrations and execution of the Python programs are
+    separate from the Lean proofs.
+
+review:
+  status: author-verified
+  reviewers:
+    - Matthew J. Colbrook
+    - George Stepaniants
+    - Alex Townsend
+  notes: >-
+    The authors checked all formal statements against the paper and its
+    quantitative supplement.
+
+acknowledgements: >-
+  The numerical proofs use modules from LeanCert v4.35.0, distributed
+  under Apache-2.0 and included here with adaptations for the Lean module
+  system. The upstream sources are at
+  https://github.com/alerad/leancert/tree/d3e7f686eb6bfdcbb987eeb931c0bab953e8f43e.

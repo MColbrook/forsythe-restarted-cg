@@ -1,0 +1,9 @@
+module
+public import Krylov.PositiveComplexClassification
+public import Krylov.PositiveDiagonal
+@[expose] public section
+namespace ForsytheKrylov
+theorem complexLeastDimensionClassification : PositiveComplexContract.LeastDimensionClassification :=
+  PositiveComplexClassification.of_diagonal PositiveDiagonal.witness
+#print axioms complexLeastDimensionClassification
+end ForsytheKrylov

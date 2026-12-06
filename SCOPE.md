@@ -1,0 +1,21 @@
+# Scope of the Lean statements
+
+## Registry comparison
+
+The [standalone Challenge](Challenge.lean) gives the CG classifications over the reals and the complex numbers, the least-dimension and initial-grade criteria for Hermitian systems, the prescribed quartic example and its lifts, prescribed-phase logarithmic shadowing, the interval of values of a nonconstant real observable, the residual phases of a nonsingular normal operator at grade $s+1$, and nondegenerate intervals of core weight limits on a single CG orbit at each restart length $s\ge4$. It imports Mathlib. [Solution](Solution.lean) proves the same statements.
+
+The complex classifications allow arbitrary complex right-hand sides and initial iterates. The counterexamples can be real diagonal. The indefinite examples have both spectral signs active at every restart, and at the least possible order their spectrum is simple and every node remains active. In the shadowing theorem, one orbit realizes the prescribed phase, the approximation rate, the increment bound and the accumulation sets for uniformly convergent families of observations.
+
+## Supporting proofs
+
+The [Krylov comparison](comparisons/krylov.json) covers matrix and operator applications, singular least squares, residual-dependent weights, and discrete shadowing. [Exact statements](Krylov/Statements.lean) · [Proofs](Krylov/Results.lean)
+
+The [quantitative comparison](comparisons/all.json) lists the supporting declarations, including `ForsytheFinal.prescribedConfigurationAtFour`. That theorem specifies the exact Fourier amplitude $2^{-500000000}$ and starting index $N=2^{1200000000}$ of the prescribed quartic example. It includes the Fourier and Floquet data, uniqueness in the two specified fixed-point sets, and reconstruction of the initial residual for the same signed restarted-CG trajectory and its Chebyshev lifts. [Full configuration](comparisons/all.json) · [Exact proposition](RestartedCG/CertifiedQuarticExampleStatement.lean) · [Final proof](RestartedCG/FinalPropositionSolution.lean)
+
+## Scope of supporting statements
+
+- **Weight limits at small dual degree.** On any finite set of real spectral nodes with $s<\lvert X\rvert\le s+3$, the normalized squared-weight recurrence for monic orthogonal restart polynomials has limits on each parity. The hypotheses allow zero entries in a probability vector. For the physical positive definite Hermitian iteration, the conclusion applies from any restart at which the active spectrum has at most $s+3$ elements. [Finite spectral recurrence](Krylov/SmallDualWeightsContract.lean) · [Matrix statement](Krylov/LowGradeWeightsContract.lean)
+- **Signed two-restart expansion.** The exact map and its remainder have joint real-analytic representatives throughout the closed parameter, state and signed-scale box, including scale zero. The remainder and its first derivative in the parameter and state satisfy the quoted bounds in the supremum and Euclidean norms. [Exact expansion](RestartedCG/QuarticExampleExactWeightedExpansionStatement.lean) · [Analytic extension](Krylov/SupplementWeightAnalyticContract.lean) · [Euclidean estimates](Krylov/SupplementEuclideanRemainderContract.lean)
+- **Scalar and weight coordinates.** The scalar-to-weight map is a local analytic diffeomorphism at each equilibrium on the closed parameter interval. The scalar field has the four coefficients obtained from the physical return, agrees with its intrinsic formula near the Hopf point, and is conjugate to the weight field along the branch. The derivative intertwines the two Jacobians and preserves the $a$-component. [Coordinate map](Krylov/QuarticBranchChartsContract.lean) · [Scalar field and conjugacy](Krylov/BranchFieldIdentityContract.lean)
+- **Arnoldi and adaptive GMRES.** The Arnoldi proofs establish the correspondence with CG and the polynomial convergence used in the paper to deduce convergence of the ordered Ritz values. For GMRES with residual-dependent weights, the diagonal system and the starting residual in the formal statement are real. [Arnoldi correspondence](Krylov/ArnoldiCGContract.lean) · [Adaptive weights](Krylov/AdaptiveContract.lean)
+- **Numerical calculations.** The Lean bounds use exact arithmetic. Execution of the Python certificates and floating-point figures or approximations are outside the Lean comparison.

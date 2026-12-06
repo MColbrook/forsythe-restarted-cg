@@ -1,0 +1,48 @@
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
+SHA-256 of the verification tools
+bf8d54e4714cc4b03d3f6bb34c83b7202b87e49c8bfcbff6895c085bb90ceb38  lean
+8ba83c98f76562d03b8dbc33f1057151ba6cbb121679dde76b2260ccc90495e1  lake
+f6a6483d518a11b323c28b9bac176d2220df0e9fc3230833815db9586669c074  leanexport
+12c38901cdbfab178f1bf6145dd30012e9a3b2c11ca695292a5884fa3cbaddb6  leanchecker
+cbf13950fc4a48f635a0beceeb5ed32dd82568b870cfd081b6391c1f2cf02ba5  nanoda_bin
+
+$ python3 scripts/proof-inputs.py
+Lean source modules: 3008
+SHA-256 of source paths and file hashes: 157a97ccadd21eb5add2af8b9d035f36dd31a0a4eefa2755ebcaeafe5be4c6ef
+
+$ python3 scripts/check-registry-statements.py
+Challenge.lean contains 464 lines and 22508 bytes.
+Exact source match for Exact restarted CG definitions.
+Exact source match for ForsythePalomar.classification.
+  Signed convergence at restart lengths two and three, and diagonal counterexamples of dimension s + 4 at every restart length s >= 4.
+Exact source match for Spectral and Chebyshev definitions.
+Exact source match for ForsythePalomar.restartFourAndChebyshevLifts.
+  The prescribed quartic CG trajectory with its spectral root boxes and positive Chebyshev lifts. The supplementary comparison covers the two prescribed contractions and their uniqueness.
+Exact source match for ForsythePalomar.restartedCGClassification.
+Exact source match for ForsythePalomar.leastDimensionClassification.
+Exact source match for ForsythePalomar.prescribedPhaseShadowing.
+Exact source match for ForsythePalomar.nonconstantObservableInterval.
+Exact source match for ForsythePalomar.normalResidualPhases.
+Exact source match for ForsythePalomar.coreWeightIntervals.
+Run Lean Comparator for proof checking.
+
+$ lake build +Challenge +Solution +AllChallenge +AllSolution +Krylov.Statements +Krylov.Results
+Build completed successfully (11987 jobs).
+
+$ lake build
+Build completed successfully (11983 jobs).
+
+$ lake build +RestartedCG.CertifiedRestartFourConfigurationFromOrbits +RestartedCG.CertifiedRestartFourConfigurationFromOrbitsStatement +RestartedCG.CertifiedRestartFourConfigurationStatement +RestartedCG.FiveNodeProductFactor +RestartedCG.FiveNodeProductFactorStatement +RestartedCG.PrescribedExactPeriodicProfilesUnique +RestartedCG.PrescribedExactPeriodicProfilesUniqueStatement +RestartedCG.PrescribedFundamentalPairUnique +RestartedCG.PrescribedFundamentalPairUniqueStatement +RestartedCG.PrescribedNormalizedCentrePairUnique +RestartedCG.PrescribedNormalizedCentrePairUniqueStatement +RestartedCG.PrescribedShadowInWeightChart +RestartedCG.QuarticExampleAdditiveWeightDifferentialInjective +RestartedCG.QuarticExampleAnalyticContinuation +RestartedCG.QuarticExampleComplexOperatorNorm +RestartedCG.QuarticExampleComplexOperatorNormStatement +RestartedCG.QuarticExampleComplexWeightConjugacy +RestartedCG.QuarticExampleComplexWeightConjugacyStatement +RestartedCG.QuarticExampleCrossingProjection +RestartedCG.QuarticExampleCrossingProjectionStatement +RestartedCG.QuarticExampleLocalLeadingIdentity +RestartedCG.QuarticExampleLocalWeightedCenterJacobian +RestartedCG.QuarticExampleNormFirstVariation +RestartedCG.QuarticExampleNormFirstVariationStatement +RestartedCG.QuarticExampleScalarLeadingJacobianGerm
+Build completed successfully (9737 jobs).
+
+$ lake build +LeanCert.Core.DyadicCell +LeanCert.Core.DyadicFrontier +LeanCert.Engine.Affine.Basic +LeanCert.Engine.Affine.Environment +LeanCert.Engine.Affine.Nonlinear +LeanCert.Engine.Affine.Transcendental +LeanCert.Engine.Integrate +LeanCert.Engine.IntervalEvalAffine +LeanCert.Engine.IntervalEvalRefined +LeanCert.Engine.Optimization.BoundVerify +LeanCert.Engine.Optimization.Global +LeanCert.Engine.Optimization.Gradient +LeanCert.Engine.Optimize +LeanCert.Engine.RootFinding.Basic +LeanCert.Engine.RootFinding.Bisection +LeanCert.Engine.RootFinding.Contraction +LeanCert.Engine.RootFinding.Krawczyk +LeanCert.Engine.RootFinding.MVTBounds +LeanCert.Engine.RootFinding.Main +LeanCert.Engine.RootFinding.Newton +LeanCert.Engine.TaylorModel +LeanCert.Engine.TaylorModel.Core +LeanCert.Engine.TaylorModel.ExpLog +LeanCert.Engine.TaylorModel.Expr +LeanCert.Engine.TaylorModel.Functions +LeanCert.Engine.TaylorModel.Hyperbolic +LeanCert.Engine.TaylorModel.Integral +LeanCert.Engine.TaylorModel.Special +LeanCert.Engine.TaylorModel.Trig +LeanCert.Meta.ProveContinuous +LeanCert.Tactic.IntervalAuto.Bound +LeanCert.Tactic.IntervalAuto.Subdiv +LeanCert.Tactic.NumericalRefinement +LeanCert.Validity.Bounds +LeanCert.Validity.Bounds.Basic +LeanCert.Validity.Bounds.Bridge +LeanCert.Validity.Bounds.Checked +LeanCert.Validity.Bounds.Core +LeanCert.Validity.Bounds.Smart +LeanCert.Validity.DyadicBounds +LeanCert.Validity.Integration
+Build completed successfully (3036 jobs).
+
+Checked compiled Lean objects for all 3008 source modules.
+
+$ lake env lean --stdin <<'LEAN'
+import RestartedCG.PrescribedExactPeriodicProfilesUnique
+#print axioms ForsytheCG.prescribedExactPeriodicProfilesUnique
+LEAN
+'ForsytheCG.prescribedExactPeriodicProfilesUnique' depends on axioms: [propext, Classical.choice, Quot.sound]

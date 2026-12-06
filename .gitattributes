@@ -1,0 +1,7 @@
+*.lean text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+formalization.yaml text eol=lf
+supplement/*.tex text eol=lf
